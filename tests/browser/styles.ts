@@ -1,0 +1,1 @@
+export const CATALOG_IDS = ["ambient","sleep","focus","musicbox","meditation","piano","nocturne","sonata","journey","waltz","elpiano","lofi","jazz","synthwave","chiptune","strings","guitar","cello","chamber","indian"];

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+__pycache__/
+.venv/
+test-results/
+playwright-report/
+*.log
+.env*

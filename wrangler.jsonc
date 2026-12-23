@@ -1,0 +1,6 @@
+// A static site on Cloudflare Workers: no server code, only the built files.
+{
+  "name": "driftmusic",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

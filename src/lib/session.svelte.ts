@@ -1,0 +1,495 @@
+// The listening session: audio graph, tune changes, timers and what is remembered.
+import { Player, loadBanks, FADE, PAUSE } from "../engine/player.js";
+import { Ambience } from "../engine/ambience.js";
+import { newSeed } from "../engine/random.js";
+import { BY_ID, CHANGE_MINUTES } from "./catalog";
+import { load, save, type Tune } from "./storage";
+import { fromHash, toHash } from "./share";
+
+interface Fade { out: number; pause: number; in: number }
+const AUTO: Fade = { out: FADE, pause: PAUSE, in: FADE };
+const MANUAL: Fade = { out: 3, pause: 0.5, in: 3 };
+const SLEEP_FADE = 60;
+
+export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
+
+interface Audio_ {
+  ctx: AudioContext;
+  element: HTMLAudioElement;
+  music: GainNode;
+  sleep: GainNode;
+  rest: GainNode;
+  volume: GainNode;
+  ambience: any;
+  loaded?: { style: string; banks: any };
+}
+
+export class Session {
+  settings = $state(load());
+  playing = $state(false);
+  loading = $state("");
+  notice = $state("");
+  info = $state<any>({});
+  now = $state<{ style: string; seed: number } | null>(null); // the tune being heard
+  nextIn = $state<number | null>(null);
+  changing = $state(false);
+  sleepLeft = $state<number | null>(null);
+  pomodoro = $state<{ phase: "work" | "rest"; left: number } | null>(null);
+  queued = $state<number | null>(null); // a seed to use at the next Play (shared link, saved tune)
+
+  notes: NoteSeen[] = []; // for the visual; read and drained by the stage
+
+  #audio: Audio_ | null = null;
+  #players: any[] = [];
+  #changeAt = Infinity;
+  #timer: ReturnType<typeof setInterval> | undefined;
+  #generation = 0;
+  #lastTick = 0;
+  #sinceSave = 0;
+  #sleepEnd = 0;
+  #sleepFading = false;
+  #phaseEnd = 0;
+
+  get style() { return BY_ID[this.settings.style] ?? BY_ID.lofi; }
+  get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] ?? 0; }
+  get time() { return this.#audio?.ctx.currentTime ?? 0; }
+
+  constructor() {
+    if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "lofi";
+    this.openLink(location.hash);
+  }
+
+  save() { save($state.snapshot(this.settings)); }
+
+  openLink(hash: string) {
+    const shared = fromHash(hash, id => Object.hasOwn(BY_ID, id));
+    if (!shared) return;
+    this.settings.style = shared.style;
+    this.settings.energy = shared.energy;
+    this.queued = shared.seed;
+    this.notice = "A shared tune is ready. Press Play to hear it.";
+    history.replaceState(null, "", location.pathname);
+  }
+
+  // ------------------------------------------------------------------ playback
+  toggle() { if (this.playing) this.stop(); else this.start(); }
+
+  async start() {
+    if (this.playing) return;
+    const mine = ++this.#generation;
+    const seed = this.queued ?? newSeed();
+    this.queued = null;
+    this.notice = "";
+    this.playing = true;
+    try {
+      const audio = (this.#audio = this.#open());
+      await audio.ctx.resume();
+      const style = this.settings.style;
+      const banks = await this.#load(audio, style, mine);
+      if (mine !== this.#generation) return;
+      audio.loaded = { style, banks };
+      for (const [name, value] of Object.entries(this.settings.ambience)) audio.ambience.set(name, value);
+      this.#players = [this.#player(style, seed, { fadeIn: 1 })];
+      this.#plan(this.#players[0]);
+      this.#lastTick = Date.now();
+      this.#timer = setInterval(() => this.tick(), 500);
+      this.tick();
+    } catch (error) {
+      if (mine !== this.#generation) return;
+      this.stop();
+      this.notice = `Could not play: ${(error as Error).message}. Check your connection and press Play again.`;
+    }
+  }
+
+  stop() {
+    this.#generation++;
+    clearInterval(this.#timer);
+    const audio = this.#audio;
+    if (audio) {
+      audio.volume.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05);
+      setTimeout(() => {
+        audio.element.pause();
+        audio.element.srcObject = null;
+        audio.ctx.close();
+      }, 250);
+    }
+    this.#audio = null;
+    this.#players = [];
+    this.#changeAt = Infinity;
+    this.notes.length = 0;
+    this.playing = false;
+    this.loading = "";
+    this.info = {};
+    this.now = null;
+    this.nextIn = null;
+    this.changing = false;
+    this.sleepLeft = null;
+    this.pomodoro = null;
+    this.save();
+    this.#media();
+  }
+
+  #open(): Audio_ {
+    const ctx = new AudioContext({ latencyHint: "playback" });
+    const element = new window.Audio();
+    let out: AudioNode = ctx.destination;
+    if (this.settings.background) { // through a media element, which phones keep alive longer
+      const stream = ctx.createMediaStreamDestination();
+      element.srcObject = stream.stream;
+      element.play().catch(() => {});
+      out = stream;
+    }
+    const gain = (value: number) => {
+      const node = ctx.createGain();
+      node.gain.value = value;
+      return node;
+    };
+    const music = gain(0.8), sleep = gain(1), rest = gain(1), volume = gain(this.settings.volume);
+    const limiter = ctx.createDynamicsCompressor();
+    Object.entries({ threshold: -5, knee: 4, ratio: 12, attack: 0.003, release: 0.25 })
+      .forEach(([key, value]) => ((limiter as any)[key].value = value));
+    music.connect(sleep).connect(rest).connect(limiter).connect(volume).connect(out);
+    return { ctx, element, music, sleep, rest, volume, ambience: new Ambience(ctx, music) };
+  }
+
+  async #load(audio: Audio_, style: string, mine: number) {
+    this.loading = "Loading instruments…";
+    try {
+      return await loadBanks(audio.ctx, style, (done: number, total: number) => {
+        if (mine === this.#generation) this.loading = `Loading instruments… ${Math.round((100 * done) / total)}%`;
+      });
+    } finally {
+      if (mine === this.#generation) this.loading = "";
+    }
+  }
+
+  #player(style: string, seed: number, options: { startAt?: number; fadeIn: number }) {
+    const audio = this.#audio!;
+    const player: any = new Player(audio.ctx, audio.loaded!.banks, style, seed, {
+      ...options,
+      energy: this.settings.energy,
+      hold: this.changeMinutes > 0,
+      levels: this.settings.mix[style],
+      destination: audio.music,
+      onNote: (time: number, note: any) => {
+        this.notes.push({ time, pitch: note.pitch, instrument: note.instrument, velocity: note.velocity });
+        if (this.notes.length > 1500) this.notes.splice(0, 500);
+      },
+    } as any);
+    player.style = style;
+    return player;
+  }
+
+  // When the newest tune should start fading, if tunes change on a timer.
+  #plan(player: any) {
+    const minutes = this.changeMinutes;
+    this.#changeAt = minutes ? Math.max(player.started + minutes * 60 - AUTO.out, this.time + 1) : Infinity;
+  }
+
+  // Fade whatever is playing down from `at`, then bring a new tune up.
+  #switch(seed: number, fade: Fade, at = this.time) {
+    const now = this.time;
+    at = Math.max(at, now);
+    // A tune that is still waiting to start is simply replaced.
+    this.#players = this.#players.filter(p => {
+      if (p.started <= now) return true;
+      p.dispose();
+      return false;
+    });
+    // Includes one whose fade is only planned for later: it is brought forward.
+    const audible = this.#players.filter(p => p.stopAt === Infinity || p.ramp.start > at);
+    for (const player of audible) player.fadeOut(at, fade.out);
+    const silentBy = audible.length ? at + fade.out : Math.max(at, ...this.#players.map(p => p.stopAt));
+    const next = this.#player(this.#audio!.loaded!.style, seed, { startAt: silentBy + fade.pause, fadeIn: fade.in });
+    this.#players.push(next);
+    this.#plan(next);
+    this.tick();
+  }
+
+  changeTune() {
+    if (!this.playing) return void this.start();
+    if (!this.#players.length) return; // still loading
+    this.#switch(newSeed(), MANUAL);
+  }
+
+  async selectStyle(id: string) {
+    if (!BY_ID[id]) return;
+    const same = id === this.settings.style;
+    const previous = this.settings.style;
+    this.settings.style = id;
+    this.queued = null;
+    this.notice = "";
+    this.save();
+    if (!this.playing) return this.start();
+    if (same && this.#audio?.loaded?.style === id) return;
+    await this.#moveTo(id, newSeed(), previous);
+  }
+
+  async #moveTo(style: string, seed: number, previous = style) {
+    const audio = this.#audio;
+    if (!audio) return;
+    if (!this.#players.length) { // the first tune is still loading: begin again
+      this.stop();
+      this.queued = seed;
+      return this.start();
+    }
+    const mine = ++this.#generation;
+    try {
+      const banks = await this.#load(audio, style, mine);
+      if (mine !== this.#generation) return;
+      audio.loaded = { style, banks };
+      this.#switch(seed, MANUAL);
+    } catch (error) {
+      if (mine !== this.#generation) return;
+      this.settings.style = previous;
+      this.notice = `Could not load that style: ${(error as Error).message}`;
+    }
+  }
+
+  async playTune(tune: { style: string; seed: number; energy: number }) {
+    if (!BY_ID[tune.style]) return;
+    const previous = this.settings.style;
+    this.settings.style = tune.style;
+    this.setEnergy(tune.energy);
+    if (!this.playing) {
+      this.queued = tune.seed;
+      return this.start();
+    }
+    await this.#moveTo(tune.style, tune.seed, previous);
+  }
+
+  // ------------------------------------------------------------------ settings
+  setEnergy(value: number) {
+    this.settings.energy = value;
+    for (const player of this.#players) player.setEnergy(value);
+    this.save();
+  }
+
+  setVolume(value: number) {
+    this.settings.volume = Math.max(0, Math.min(1, value));
+    const audio = this.#audio;
+    if (audio) audio.volume.gain.setTargetAtTime(this.settings.volume, audio.ctx.currentTime, 0.03);
+    this.save();
+  }
+
+  setLevel(instrument: string, value: number) {
+    const style = this.settings.style;
+    (this.settings.mix[style] ??= {})[instrument] = value;
+    for (const player of this.#players) if (player.style === style) player.setLevel(instrument, value);
+    this.save();
+  }
+
+  resetMix() {
+    const style = this.settings.style;
+    for (const instrument of this.style.instruments) this.setLevel(instrument, 1);
+    delete this.settings.mix[style];
+    this.save();
+  }
+
+  setAmbience(name: string, value: number) {
+    this.settings.ambience[name] = value;
+    this.#audio?.ambience.set(name, value);
+    this.save();
+  }
+
+  setBackground(value: boolean) {
+    this.settings.background = value;
+    this.save();
+    if (!this.playing) return;
+    const seed = this.now?.seed;
+    this.stop();
+    this.queued = seed ?? null;
+    this.start();
+  }
+
+  setTheme(theme: "dark" | "light") {
+    this.settings.theme = theme;
+    document.documentElement.dataset.theme = theme;
+    this.save();
+  }
+
+  setChangeIndex(index: number) {
+    this.settings.changeIndex = index;
+    this.save();
+    const now = this.time, hold = this.changeMinutes > 0;
+    for (const player of this.#players) player.setHold(hold);
+    let newest = this.#players.at(-1);
+    if (!newest) return;
+    // A change that was queued but has not begun to sound can still be called off.
+    const before = this.#players.at(-2);
+    if (before && newest.started > now && before.ramp.start > now) {
+      newest.dispose();
+      this.#players.pop();
+      before.resume();
+      newest = before;
+    }
+    this.#plan(newest);
+    this.tick();
+  }
+
+  // ------------------------------------------------------------------- the beat
+  tick() {
+    const audio = this.#audio;
+    if (!audio || !this.#players.length) return;
+    // Hidden pages get slow timers, so queue much further ahead then.
+    const ahead = document.hidden ? 30 : 4, now = audio.ctx.currentTime;
+    if (now + ahead >= this.#changeAt) {
+      const at = this.#changeAt;
+      this.#changeAt = Infinity;
+      this.#switch(newSeed(), AUTO, at);
+      return;
+    }
+    for (const player of this.#players) player.fill(ahead);
+    this.#players = this.#players.filter((p, i) => {
+      if (i === this.#players.length - 1 || now <= p.stopAt) return true;
+      p.dispose();
+      return false;
+    });
+    const heard = [...this.#players].reverse().find(p => p.started <= now) ?? this.#players[0];
+    const newest = this.#players.at(-1);
+    this.info = heard.info();
+    if (this.now?.seed !== heard.seed || this.now?.style !== heard.style) this.#heard(heard);
+    this.changing = heard !== newest || heard.stopAt !== Infinity || now < heard.started;
+    this.nextIn = this.changeMinutes && !this.changing ? this.#changeAt + AUTO.out - now : null;
+    this.#timers(audio);
+  }
+
+  #heard(player: any) {
+    this.now = { style: player.style, seed: player.seed };
+    const tune: Tune = { style: player.style, seed: player.seed, energy: this.settings.energy, name: "", at: Date.now() };
+    this.settings.recent = [tune, ...this.settings.recent.filter(t => t.seed !== tune.seed)].slice(0, 30);
+    this.save();
+    this.#media();
+  }
+
+  #media() {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
+    if (this.playing) navigator.mediaSession.metadata = new MediaMetadata({
+      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "driftmusic",
+      artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+    });
+  }
+
+  // -------------------------------------------------------------- focus tools
+  #timers(audio: Audio_) {
+    const wall = Date.now();
+    const passed = Math.min(5, (wall - this.#lastTick) / 1000);
+    this.#lastTick = wall;
+    if (audio.ctx.state === "running") {
+      const day = new Date().toDateString();
+      if (this.settings.listened.day !== day) this.settings.listened = { day, seconds: 0 };
+      this.settings.listened.seconds += passed;
+      if ((this.#sinceSave += passed) > 10) {
+        this.#sinceSave = 0;
+        this.save();
+      }
+    }
+    const now = audio.ctx.currentTime;
+    if (this.sleepLeft !== null) {
+      this.sleepLeft = (this.#sleepEnd - wall) / 1000;
+      if (this.sleepLeft <= 0) return this.stop();
+      if (this.sleepLeft <= SLEEP_FADE && !this.#sleepFading) {
+        this.#sleepFading = true;
+        audio.sleep.gain.setValueAtTime(1, now);
+        audio.sleep.gain.linearRampToValueAtTime(0, now + this.sleepLeft);
+      }
+    }
+    if (this.pomodoro) {
+      if (wall >= this.#phaseEnd) this.#phase(this.pomodoro.phase === "work" ? "rest" : "work");
+      this.pomodoro.left = (this.#phaseEnd - wall) / 1000;
+    }
+  }
+
+  async setSleep(minutes: number) {
+    if (minutes && !this.playing) await this.start();
+    const audio = this.#audio;
+    if (!audio) return;
+    audio.sleep.gain.cancelScheduledValues(audio.ctx.currentTime);
+    audio.sleep.gain.setTargetAtTime(1, audio.ctx.currentTime, 0.2);
+    this.#sleepFading = false;
+    this.#sleepEnd = Date.now() + minutes * 60_000;
+    this.sleepLeft = minutes ? minutes * 60 : null;
+  }
+
+  async startPomodoro() {
+    if (!this.playing) await this.start();
+    if (!this.#audio) return;
+    this.#phase("work", false);
+  }
+
+  stopPomodoro() {
+    this.pomodoro = null;
+    const audio = this.#audio;
+    if (audio) audio.rest.gain.setTargetAtTime(1, audio.ctx.currentTime, 0.5);
+  }
+
+  #phase(phase: "work" | "rest", chime = true) {
+    const audio = this.#audio!;
+    const minutes = phase === "work" ? this.settings.workMinutes : this.settings.restMinutes;
+    this.#phaseEnd = Date.now() + minutes * 60_000;
+    this.pomodoro = { phase, left: minutes * 60 };
+    const now = audio.ctx.currentTime, gain = audio.rest.gain;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(phase === "work" ? 1 : 0, now + (phase === "work" ? 1.2 : 0), 1.5);
+    if (chime) this.#chime(audio, phase === "work" ? [660, 990] : [880, 587]);
+  }
+
+  #chime({ ctx, volume }: Audio_, notes: number[]) {
+    notes.forEach((hz, i) => {
+      const tone = ctx.createOscillator(), envelope = ctx.createGain(), at = ctx.currentTime + 0.1 + i * 0.35;
+      tone.frequency.value = hz;
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(0.25, at + 0.01);
+      envelope.gain.exponentialRampToValueAtTime(0.001, at + 1.8);
+      tone.connect(envelope).connect(volume);
+      tone.start(at);
+      tone.stop(at + 1.9);
+    });
+  }
+
+  // ------------------------------------------------------------ saved and shared
+  get current(): { style: string; seed: number; energy: number } | null {
+    const tune = this.now ?? (this.queued !== null ? { style: this.settings.style, seed: this.queued } : this.settings.recent[0]);
+    return tune ? { style: tune.style, seed: tune.seed, energy: this.settings.energy } : null;
+  }
+
+  get isSaved() {
+    const seed = this.current?.seed, style = this.current?.style;
+    return this.settings.favourites.some(f => f.seed === seed && f.style === style);
+  }
+
+  toggleSaved() {
+    const tune = this.current;
+    if (!tune) return;
+    if (this.isSaved) return this.remove(tune);
+    const number = this.settings.favourites.filter(f => f.style === tune.style).length + 1;
+    this.settings.favourites = [{ ...tune, name: `${BY_ID[tune.style].title} ${number}`, at: Date.now() }, ...this.settings.favourites];
+    this.save();
+    this.notice = "Saved. You will find it under Saved.";
+  }
+
+  remove(tune: { style: string; seed: number }) {
+    this.settings.favourites = this.settings.favourites.filter(f => !(f.seed === tune.seed && f.style === tune.style));
+    this.save();
+  }
+
+  rename(tune: Tune, name: string) {
+    tune.name = name.trim().slice(0, 60) || tune.name;
+    this.save();
+  }
+
+  async share(tune = this.current) {
+    if (!tune) return;
+    const url = `${location.origin}${location.pathname}${toHash(tune)}`;
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "driftmusic", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        this.notice = "Link copied.";
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") this.notice = `Copy this link: ${url}`;
+    }
+  }
+}

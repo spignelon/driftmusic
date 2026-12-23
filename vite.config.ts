@@ -1,0 +1,40 @@
+import { defineConfig } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { VitePWA } from "vite-plugin-pwa";
+
+export default defineConfig({
+  plugins: [
+    svelte(),
+    VitePWA({
+      registerType: "prompt", // a new version waits until next visit, so it never cuts the music
+      injectRegister: false,
+      manifest: {
+        name: "driftmusic",
+        short_name: "driftmusic",
+        description: "Endless focus music composed in your browser from mathematics.",
+        display: "standalone",
+        background_color: "#0a0b10",
+        theme_color: "#0a0b10",
+        categories: ["music", "productivity"],
+        icons: [
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+          { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+        ],
+      },
+      workbox: {
+        // The app itself is stored at once; recordings are stored as they are first played.
+        globPatterns: ["**/*.{js,css,html,svg,woff2}", "samples/manifest.json", "icons/*.png"],
+        globIgnores: ["**/*-{cyrillic,greek,vietnamese}*.woff2", "icons/share.png"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.endsWith(".mp3"),
+            handler: "CacheFirst", // files are named by their content, so never stale
+            options: { cacheName: "driftmusic-samples", expiration: { maxEntries: 1000 } },
+          },
+        ],
+      },
+    }),
+  ],
+});

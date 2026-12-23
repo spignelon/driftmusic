@@ -1,0 +1,4006 @@
+{
+ "repos": {
+  "salamander": {
+   "name": "sfzinstruments/SalamanderGrandPiano",
+   "commit": "3382bf9496bba2486f5ab0de55a264d1dfc38404"
+  },
+  "wurli": {
+   "name": "sfzinstruments/GregSullivan.E-Pianos",
+   "commit": "8c3e581acda3594b553948ff0222d4f84a698376"
+  },
+  "vsco": {
+   "name": "sgossner/VSCO-2-CE",
+   "commit": "440300901dfe9275fd84e0b7763af1f8443ae62e"
+  },
+  "drums": {
+   "name": "sfzinstruments/virtuosity_drums",
+   "commit": "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc"
+  },
+  "cello": {
+   "name": "sfzinstruments/karoryfer-bigcat.cello",
+   "commit": "6fd75fbfc1dbb3109bf26220ba1adea46188a18b"
+  },
+  "guitar": {
+   "name": "freepats/spanish-classical-guitar",
+   "commit": "6f4eb1b092acc88f5448cea1a0001bd07b971af8"
+  },
+  "gm": {
+   "name": "sfzinstruments/Discord-SFZ-GM-Bank",
+   "commit": "7a9c478fe331f94f246d33332f0adedb25bbbe27"
+  },
+  "tabla": {
+   "name": "sonic-pi-net/sonic-pi",
+   "commit": "938f04141868bb4a8cdaa1abac4a2763fe3543e7"
+  },
+  "brushes": {
+   "name": "sfzinstruments/karoryfer.swirly-drums",
+   "commit": "c40dafe0011cb2e54c0c220ff0fa308a11fc60f5"
+  },
+  "musicbox": {
+   "zip": "https://github.com/iamkaf/music-library/releases/download/samples-a6e5e9f9a048/sardin-music-box--01-of-01--cdcee7b9dc4643c4.zip",
+   "sha256": "cdcee7b9dc4643c40031f3574a48dd6355ad00718ced97cf00ef33fab8027360"
+  }
+ },
+ "files": [
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A1v4.flac",
+   "key": 33,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 2242163,
+   "sha": "79631701dd545f3d8b6f907f0c4c341502e1cfbd"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A2v4.flac",
+   "key": 45,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1898385,
+   "sha": "174e85b13bb2a848aa7a8d326d230e8118b45f26"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A3v4.flac",
+   "key": 57,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1757672,
+   "sha": "85daca85afedb67bcb43091f237369fd11ab471f"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A4v4.flac",
+   "key": 69,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1383657,
+   "sha": "1a9018881386288b67074613e667fbf8c19495d9"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A5v4.flac",
+   "key": 81,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 717980,
+   "sha": "b5a67dd216af1634e63f6dda86eaa814c4128fac"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A6v4.flac",
+   "key": 93,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 620431,
+   "sha": "50fbb0b4ed59afbb886f74d76905a04cbd9c5f7f"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C2v4.flac",
+   "key": 36,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 2222842,
+   "sha": "44069876a12eb7010efd1d42952bcec27d1c448b"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C3v4.flac",
+   "key": 48,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1689449,
+   "sha": "f444418d4e08bf183c468fc47877a6edac4dc7b3"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C4v4.flac",
+   "key": 60,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1628805,
+   "sha": "e117320966904afc39687b40d6a1285ba2af4083"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C5v4.flac",
+   "key": 72,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1468588,
+   "sha": "2b72e6ac462075d0b79432ddb4f5fbbe114ca6be"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C6v4.flac",
+   "key": 84,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 601137,
+   "sha": "c92b02529426929342b3354731b32b1fd6f06aaf"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C7v4.flac",
+   "key": 96,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 401277,
+   "sha": "473d480a9216c2cd0d73e8413d42f02de614e388"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#2v4.flac",
+   "key": 39,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 2546475,
+   "sha": "02d16509980233442732fd8bb270e381d86b826b"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#3v4.flac",
+   "key": 51,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1746227,
+   "sha": "c15e1da31dc99ff6adcc3cad8ea22f08201b0dd8"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#4v4.flac",
+   "key": 63,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1550296,
+   "sha": "84b262757ef3d13bb03e2ce2f91bf8f20080de87"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#5v4.flac",
+   "key": 75,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1263747,
+   "sha": "64ad0790398a06cea1f047e846e3365d2d142cc5"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#6v4.flac",
+   "key": 87,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 743953,
+   "sha": "1b17d7e0ae76bda00d370b44d82f50f53bb69e42"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#2v4.flac",
+   "key": 42,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 2174299,
+   "sha": "4920957694cb66c041c7a43718465cddf3138a94"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#3v4.flac",
+   "key": 54,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1767209,
+   "sha": "9c606c221ffa7157f0154a0ea3745f49ab558d2e"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#4v4.flac",
+   "key": 66,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1317911,
+   "sha": "54b88eb6ff6b483bb6167d5bafd51adb04312a72"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#5v4.flac",
+   "key": 78,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 1119439,
+   "sha": "142a45fd5c55bdabcf3bb7ee19f3934fac8c10c2"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#6v4.flac",
+   "key": 90,
+   "layer": 0.25,
+   "tune": 0,
+   "size": 605865,
+   "sha": "cd1f16223c7b79338796155d37e8f9e022dee7a8"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A1v8.flac",
+   "key": 33,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2707617,
+   "sha": "529ce51d5a90642ff2fc84a526564c5a971852e7"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A2v8.flac",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1901758,
+   "sha": "d3859c5c2c2d54ffe7c50989bd38c39a4e0c2f05"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A3v8.flac",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1787465,
+   "sha": "b4620f98c824e392d397866958d2e0b95db3f7ee"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A4v8.flac",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1382828,
+   "sha": "f2d55a0077eca5782b8a70ae42bbe3230dc2cc26"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A5v8.flac",
+   "key": 81,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1109347,
+   "sha": "06c2ab95dda24dfd66c6a29b2add45dca098163d"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A6v8.flac",
+   "key": 93,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 681474,
+   "sha": "54c51c1bb786f7d5714d83d912f20727d9906b4c"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C2v8.flac",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2561685,
+   "sha": "377ae98aa10f4e1698b1a0492c24a5817a9293ec"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C3v8.flac",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1741485,
+   "sha": "c2d2a2019e13bf292923667a3db1df8a47ea5cfc"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C4v8.flac",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1774472,
+   "sha": "5d1c81dd7ee1d21cbec2fa1f2f605c098cf19679"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C5v8.flac",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1516971,
+   "sha": "8f2a4baab012730693c1b173ce463056c22e42d0"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C6v8.flac",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 695617,
+   "sha": "4728c69c56c82a98e54cf93a289afd282705317d"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C7v8.flac",
+   "key": 96,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 412115,
+   "sha": "65a6c3d80ffc3a40a3dffbf183972a10e316018e"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#2v8.flac",
+   "key": 39,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2577675,
+   "sha": "378ef8fc0820f605b5645e4fd573bbde11350665"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#3v8.flac",
+   "key": 51,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1770977,
+   "sha": "39c4deeac4149cb57627669f9aa7ffe2e7cf96dc"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#4v8.flac",
+   "key": 63,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1652067,
+   "sha": "d29ac26013b03f46ec0c787c05e494437cdd0213"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#5v8.flac",
+   "key": 75,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1276573,
+   "sha": "2669ad6e47a5d17882db0960d2a05f162b2f0b1a"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#6v8.flac",
+   "key": 87,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 778561,
+   "sha": "5eec895354095719acfa86d88f08488f3939b058"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#2v8.flac",
+   "key": 42,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2331259,
+   "sha": "ffb5fdab4db9271b211c36fa2c2da6567d2ac86a"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#3v8.flac",
+   "key": 54,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1805025,
+   "sha": "8b928e0affb6f03174588e8d1bce28b8d538f127"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#4v8.flac",
+   "key": 66,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1495175,
+   "sha": "191f7ee347d4513c8c7f0f41222239cfdbf7f497"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#5v8.flac",
+   "key": 78,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1164441,
+   "sha": "1128d4579bb3a2d48ae1e53104377fd05d566463"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#6v8.flac",
+   "key": 90,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 655340,
+   "sha": "ebf05faa5b7991a848b11e53fc6cebc66e26f1c2"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A1v12.flac",
+   "key": 33,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 2786755,
+   "sha": "a251b3f48b712f11565d4caeacbfc6905af02a5f"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A2v12.flac",
+   "key": 45,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1976480,
+   "sha": "5e09e9e0dee6a74ba90e133bd4f7d127b9f8490b"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A3v12.flac",
+   "key": 57,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1788330,
+   "sha": "eeb68a29bca9d50f817cbf667fef6cf52da805d5"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A4v12.flac",
+   "key": 69,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1451680,
+   "sha": "b585d2e01dea3a2a9af9fa79d523d00053003e5b"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A5v12.flac",
+   "key": 81,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1119370,
+   "sha": "2b6646139a55836d798370917dc3c0c9ff7399ea"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/A6v12.flac",
+   "key": 93,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 681845,
+   "sha": "bc258fd95774bb9b7789ca6139bd7e96aac37772"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C2v12.flac",
+   "key": 36,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 2608263,
+   "sha": "02da76a4ea218bc75bed1d9eed35b7d1965ca255"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C3v12.flac",
+   "key": 48,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1753840,
+   "sha": "7e06c77fe2f687b01fa110b9be12ce5c6620ed46"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C4v12.flac",
+   "key": 60,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1776181,
+   "sha": "418e7e1b4ebedc6c9104f711118144941ee4cd06"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C5v12.flac",
+   "key": 72,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1537892,
+   "sha": "773aef039444641fe4d1ec0aa66aad192b40c499"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C6v12.flac",
+   "key": 84,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 722945,
+   "sha": "7511b31db67a31f8555d83aa5d5f48fbe9365b87"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/C7v12.flac",
+   "key": 96,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 459884,
+   "sha": "bfb00b6a6218ccf23e9101008701bf67e9d927b6"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#2v12.flac",
+   "key": 39,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 2579711,
+   "sha": "d1a5949eb9cdbc805ce9ed808424e593930549d7"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#3v12.flac",
+   "key": 51,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1769835,
+   "sha": "7c636afe2c88b455620bcf55621035c0998b391c"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#4v12.flac",
+   "key": 63,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1645028,
+   "sha": "618418d9da018a7b39f76ec08929b9cad232f993"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#5v12.flac",
+   "key": 75,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1346881,
+   "sha": "1f5e56bd4b02d7f30e88eef34ca587377ad3216f"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/D#6v12.flac",
+   "key": 87,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 804486,
+   "sha": "6972953060aeae45445cacae083a14822a52ec96"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#2v12.flac",
+   "key": 42,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 2363308,
+   "sha": "a458e12c74a8e8acf4e482aae6fd59548e3bd6a6"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#3v12.flac",
+   "key": 54,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1806073,
+   "sha": "c54c2f93814e07043bcbd860d6f23456dbf6690b"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#4v12.flac",
+   "key": 66,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1549067,
+   "sha": "4787268dc66d6cc75093b92d39efaca3f32ecdea"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#5v12.flac",
+   "key": 78,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 1169784,
+   "sha": "62e1d10b8942895485116d08f915aea00f39e306"
+  },
+  {
+   "instrument": "piano",
+   "repo": "salamander",
+   "path": "Samples/F#6v12.flac",
+   "key": 90,
+   "layer": 0.75,
+   "tune": 0,
+   "size": 698769,
+   "sha": "3d365e417225a2a93687073a55cb9b96a691e918"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/a1mp.flac",
+   "key": 33,
+   "layer": 0.4,
+   "tune": -5,
+   "size": 57475,
+   "sha": "06ce4093e9bfb8d77671faed38c531605d88b5ff"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/e2mp.flac",
+   "key": 40,
+   "layer": 0.4,
+   "tune": -4,
+   "size": 44472,
+   "sha": "db7255f15c976e2d795c543c35dbc213a597f239"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/a2mp.flac",
+   "key": 45,
+   "layer": 0.4,
+   "tune": -2,
+   "size": 47711,
+   "sha": "914628dd12a2abd865642c60070743a8fc121b4c"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/eb3mp.flac",
+   "key": 51,
+   "layer": 0.4,
+   "tune": -9,
+   "size": 45305,
+   "sha": "80e4e4c390a5eb57b80f68c2b083654aa13e7939"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/ab3mp.flac",
+   "key": 56,
+   "layer": 0.4,
+   "tune": -8,
+   "size": 56479,
+   "sha": "6742c20574ccdc558f6cab23b4212992b3907cad"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db4mp.flac",
+   "key": 61,
+   "layer": 0.4,
+   "tune": 4,
+   "size": 47182,
+   "sha": "cddf2230bccc10bfe90cd86dca5ee56b9c1e5f5d"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/gb4mp.flac",
+   "key": 66,
+   "layer": 0.4,
+   "tune": 7,
+   "size": 37773,
+   "sha": "9c6e37641d5619ac238629289631b6b6bf7fe250"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/b4mp.flac",
+   "key": 71,
+   "layer": 0.4,
+   "tune": -5,
+   "size": 25935,
+   "sha": "ab8949fcf08589a135e4a1110ae609ec198f7e15"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db5mp.flac",
+   "key": 73,
+   "layer": 0.4,
+   "tune": 3,
+   "size": 31992,
+   "sha": "517f6ed8efb10e00f2175d4245716a50a7e07896"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/g5mp.flac",
+   "key": 79,
+   "layer": 0.4,
+   "tune": -8,
+   "size": 23809,
+   "sha": "23659cb3cd0e4d3fa4930230b6642e2461404fae"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db6mp.flac",
+   "key": 85,
+   "layer": 0.4,
+   "tune": 6,
+   "size": 38353,
+   "sha": "a3d0998ce6703ea0d2f4030cc7693c993edcfe1c"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/ab6mp.flac",
+   "key": 92,
+   "layer": 0.4,
+   "tune": 2,
+   "size": 31738,
+   "sha": "5a583c2a166d11a47b074c23055dc32458381a41"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/a1f.flac",
+   "key": 33,
+   "layer": 0.7,
+   "tune": -5,
+   "size": 82944,
+   "sha": "d8dec252af35dbb07fbae6090ac0a1fe0d70136a"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/c2f.flac",
+   "key": 36,
+   "layer": 0.7,
+   "tune": -7,
+   "size": 92770,
+   "sha": "637d5a6324526460995d8b6d187e8f15bb33c31a"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/f2f.flac",
+   "key": 41,
+   "layer": 0.7,
+   "tune": -6,
+   "size": 89272,
+   "sha": "8fe42fe58ac9eeb4da740b35246cfdb7111dd037"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/b2f.flac",
+   "key": 47,
+   "layer": 0.7,
+   "tune": -8,
+   "size": 76172,
+   "sha": "151f1da88abac055223afaa6eb09b8c3e6b38458"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/e3f.flac",
+   "key": 52,
+   "layer": 0.7,
+   "tune": -4,
+   "size": 56270,
+   "sha": "3448e442f93df6b16e723438a1bba842a45df455"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/ab3f.flac",
+   "key": 56,
+   "layer": 0.7,
+   "tune": -11,
+   "size": 60967,
+   "sha": "6701c08ec6b4923fb772d2b193050e3bab3d2285"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db4f.flac",
+   "key": 61,
+   "layer": 0.7,
+   "tune": -2,
+   "size": 64401,
+   "sha": "a3ebc723e35efd578e1f5de4d594eb39f4d46f7a"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/ab4f.flac",
+   "key": 68,
+   "layer": 0.7,
+   "tune": 0,
+   "size": 67295,
+   "sha": "924714fb3640c7dea1512782daf7dc37755269b1"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db5f.flac",
+   "key": 73,
+   "layer": 0.7,
+   "tune": 3,
+   "size": 58401,
+   "sha": "037cc69bf90a5dda01c377672253e8832269af95"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/g5f.flac",
+   "key": 79,
+   "layer": 0.7,
+   "tune": -7,
+   "size": 35062,
+   "sha": "cbbf750935dee0ee2a0d7886b15583ae965b25bf"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/db6f.flac",
+   "key": 85,
+   "layer": 0.7,
+   "tune": 0,
+   "size": 34214,
+   "sha": "1d72c2c5a683e3c9b80386cd3ea1cc1684a511c4"
+  },
+  {
+   "instrument": "epiano",
+   "repo": "wurli",
+   "path": "Wurlitzer EP200/Samples/ab6f.flac",
+   "key": 92,
+   "layer": 0.7,
+   "tune": 0,
+   "size": 39063,
+   "sha": "209e02ef350886d5a2caf94698eec5cb653aa3bc"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A3_p.wav",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2911130,
+   "sha": "7122b440f4dbd148a81319fca1d04a550710cef3"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_p.wav",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2612122,
+   "sha": "e8667671328e1cfcd769a7624c26fac133ad7b0f"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A5_p.wav",
+   "key": 81,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2562122,
+   "sha": "5eb8185d8ca9b3f34110654c2779e587de513921"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A6_p.wav",
+   "key": 93,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2614110,
+   "sha": "32e4646793f68c897271fb7f97887c95dbaf59fc"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C4_p.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 3096650,
+   "sha": "9f876cafa572a8719e2e93fc994c5303992b8e62"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_p.wav",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2498790,
+   "sha": "71f0671d77cf8b79ce1a18ba20d9661e24f086fc"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C6_p.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2358906,
+   "sha": "33bc7e87816637462d6e174da9949eb9b5e45ef4"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C7_p.wav",
+   "key": 96,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2274706,
+   "sha": "bc1f4c13bb7c9693f7c5ef5a44bfe27463aa8cda"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E4_p.wav",
+   "key": 64,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2600174,
+   "sha": "99279ebc21258ab48aae6eb63d1eb7538f28d306"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_p.wav",
+   "key": 76,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2517094,
+   "sha": "670865e19772aceab538850ea7a0d1a86024d955"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E6_p.wav",
+   "key": 88,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2514702,
+   "sha": "52407eb061956458643424aa623998ee43ce5136"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G3_p.wav",
+   "key": 55,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2788822,
+   "sha": "bc5f7d33610abbc3000f432562f36063f1d3d725"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G4_p.wav",
+   "key": 67,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2594066,
+   "sha": "7324564c663bf239802020287c217b27c76b8142"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G5_p.wav",
+   "key": 79,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2596714,
+   "sha": "a0ac97ce56dcbfb7b622abd2aa3c61678053f791"
+  },
+  {
+   "instrument": "violin",
+   "repo": "vsco",
+   "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G6_p.wav",
+   "key": 91,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2417222,
+   "sha": "eca2508aa84cef89ee2002953d3b5f9867d53802"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_A2_v1.wav",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1979216,
+   "sha": "b86c2e7000da2a80466196acca2ddbdf6cf83fe8"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1890316,
+   "sha": "ec84b89a4b93ecdc7e23d0c023b897b6f151bca7"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_B2_v1.wav",
+   "key": 47,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2314360,
+   "sha": "c2bdf89eed02c0e7fbb11b52799ac62276787ff8"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav",
+   "key": 71,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2056964,
+   "sha": "8e22cb66ba5bccb4df68decf98139b3008733e8a"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2063320,
+   "sha": "6d81fcafba04ca992a8b85665a56e60337929ce0"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav",
+   "key": 50,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2061808,
+   "sha": "e47f9a53d487475fb049039ca7846e11c1ff830a"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_D5_v1.wav",
+   "key": 74,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2116352,
+   "sha": "fa455a7f8fe8c5c00b36c8e131bbc340204ae1c8"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav",
+   "key": 64,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2315540,
+   "sha": "838b43d3c9e763898817869d411ab26463b7464f"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav",
+   "key": 54,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1585612,
+   "sha": "996ca7e6b1d9541d2f2fd7f53ba88294693893e7"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_G2_v1.wav",
+   "key": 43,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2341712,
+   "sha": "e2de84e8b912dbfb8df3efe7b8ee241e2bcfa027"
+  },
+  {
+   "instrument": "strings",
+   "repo": "vsco",
+   "path": "Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav",
+   "key": 67,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2330236,
+   "sha": "81d3994ebbf467cbbc88bb2d2ad0dd94d96e7e04"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2336738,
+   "sha": "76df6b474aff133b2ac9d96bf2466cb6fd865c72"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_B1_v1_1.wav",
+   "key": 35,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2372492,
+   "sha": "d6a4a2d1a688c6ccb4e1e1a56b878c9c93df468b"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_B3_v1_1.wav",
+   "key": 59,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1690082,
+   "sha": "16d846690d7c4d385f3cfc8f1fe25873d6bd5b01"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_C1_v1_1.wav",
+   "key": 24,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2347376,
+   "sha": "ff87d1ae488d87189f33a0d18550d3bcde012f3d"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_C3_v1_1.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2444174,
+   "sha": "73ccb5dc2cc2a07926a1c41aa3c5621b19f420bf"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+   "key": 38,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2550956,
+   "sha": "8076f809d4f6a8057f3835e12d22751a25e39252"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_D4_v1_1.wav",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2153228,
+   "sha": "e1125afc13def9b43e4612cdcebd11b99fce20cc"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_E1_v1_1.wav",
+   "key": 28,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2468348,
+   "sha": "fcd27d29a8c0d520539cef6aad659bf9006ae730"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_E3_v1_1.wav",
+   "key": 52,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2456672,
+   "sha": "63f4d6df3a25fb95f417b5d45b5f8bf6a11107bf"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2186012,
+   "sha": "78f52c49ddc8a357657d92b05cd89f15beb6c717"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_F4_v1_1.wav",
+   "key": 65,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1922948,
+   "sha": "7f39cccecb392eaa0ff4c94e3607dc2294458a30"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+   "key": 31,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2161700,
+   "sha": "42a2731d11a4749c3026f0618e21a8c9370c2024"
+  },
+  {
+   "instrument": "cellos",
+   "repo": "vsco",
+   "path": "Strings/Cello Section/susvib/susvib_G3_v1_1.wav",
+   "key": 55,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2431598,
+   "sha": "7880157fbb8e57fb0b7a694b8569701bc0d942ea"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v1_rr1.wav",
+   "key": 22,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 344328,
+   "sha": "6b42c2b752ac8aa098fa512b1c068229036f9d55"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav",
+   "key": 33,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 623260,
+   "sha": "311a5027a127715530f1e723a21f7927d280d493"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_B2_v1_rr1.wav",
+   "key": 47,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 417472,
+   "sha": "c5bfef7aaa68a98928f172b8572711ea6ce8975d"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C#2_v1_rr1.wav",
+   "key": 37,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 513824,
+   "sha": "16b7ca596182a49fe693b81ed925df8d2fc1be59"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v1_rr1.wav",
+   "key": 24,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 270720,
+   "sha": "46a4f947083669e7281be98b16c89b434529ea9e"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+   "key": 26,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 856252,
+   "sha": "623693ad1479a3e1da230fe62b8d012406412d86"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v1_rr1.wav",
+   "key": 16,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 423964,
+   "sha": "8e025f9d9f072fd42a12ff27bad023f95016203f"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav",
+   "key": 28,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 294356,
+   "sha": "da8962289a777507e94094c6dde7131916ca1b64"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr1.wav",
+   "key": 40,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 438040,
+   "sha": "ba882653db7ef6fcebc5dc0e373707cdca944e62"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#0_v1_rr1.wav",
+   "key": 18,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 256360,
+   "sha": "4578fd1b4f56290dc35ee453105e487efb3c5c67"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#1_v1_rr1.wav",
+   "key": 30,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 868632,
+   "sha": "757d0487bc7ad3461aac13cdce1999fabb3952b3"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#1_v1_rr1.wav",
+   "key": 32,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 601752,
+   "sha": "1b3774619e9ae958177bc6bd4429d32fbef0c0c8"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G#2_v1_rr1.wav",
+   "key": 44,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 376048,
+   "sha": "b32004f92c141a30ba5e314dd0cc1d2687b92856"
+  },
+  {
+   "instrument": "bass",
+   "repo": "vsco",
+   "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v1_rr1.wav",
+   "key": 19,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 169640,
+   "sha": "45d11b0a0545d59407f740b938461b205e8c91cb"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_E1_f.wav",
+   "key": 28,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 4001190,
+   "sha": "483714bd64ecf4947fe70d0ae0da6f2292c958f2"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_B1_mf.wav",
+   "key": 35,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2284022,
+   "sha": "bb26292fd8b4d4d7f95703c69667c8f2234eebc8"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_F2_mf.wav",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 3086590,
+   "sha": "03c3ce65453dc79a0b36805126b57574ff7dc654"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_C3_mf.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1586172,
+   "sha": "20e91e167e86132bb16601f682c90444779d8a23"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_G3_mf.wav",
+   "key": 55,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1806874,
+   "sha": "a2f7fcc2bce81d039d9c0c529a94159f589f36e1"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_D4_mf.wav",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1921690,
+   "sha": "342eec5072e2c0a7fb7cb03b6f5b46d84ed6ac69"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_A4_mf.wav",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2143618,
+   "sha": "acbece38a84e886cb5516e0f29d6ff5d38900fe1"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_E5_mf.wav",
+   "key": 76,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1171586,
+   "sha": "20675907d698db011d0c8bc72cf9af4e7a1ac971"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_B5_mf.wav",
+   "key": 83,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 779058,
+   "sha": "2d2689e8ca023cd685ed5a29161f3d641f109da9"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_F6_mf.wav",
+   "key": 89,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 413126,
+   "sha": "5d80932f790a28c088fab5dc2727c01ef2a130fc"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_B6_mf.wav",
+   "key": 95,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 483966,
+   "sha": "d350ad472b663c9c239802f10228cd0073cf698d"
+  },
+  {
+   "instrument": "harp",
+   "repo": "vsco",
+   "path": "Strings/Harp/KSHarp_F7_f.wav",
+   "key": 101,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 332482,
+   "sha": "2451907b2acc4cdf9b371111c760abc9bb866926"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_C5.wav",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1271310,
+   "sha": "db079c70946137f543820b6a6ac023d0afaac47c"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_C6.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1271310,
+   "sha": "c02ff721d10eb3551372806653368f45ea5dc367"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_C7.wav",
+   "key": 96,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 492418,
+   "sha": "a0f4aff9ef7d73e49a16f4054ead1369a78572b0"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_G4.wav",
+   "key": 67,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1271310,
+   "sha": "a7d9ca6c68e4c56327d83f0653ee3e16e4810265"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_G5.wav",
+   "key": 79,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1226714,
+   "sha": "dbaf80bc3975016095de3a611a202b581931311c"
+  },
+  {
+   "instrument": "glock",
+   "repo": "vsco",
+   "path": "Percussion/Glock/glock_medium_G6.wav",
+   "key": 91,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 843122,
+   "sha": "e95738492bdc207b11ad32891a9a1ea090b6719e"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/kick/lofi_kick_snon_vl2_rr1.flac",
+   "key": "kick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 124395,
+   "sha": "544d4bb5c93605d27099cd95acd221611a0b1650"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/kick/lofi_kick_snon_vl2_rr2.flac",
+   "key": "kick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 117747,
+   "sha": "ad96bac69cd6f7bcb8724f82dbe342222f0e19a4"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/kick/lofi_kick_snon_vl3_rr1.flac",
+   "key": "kick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 145422,
+   "sha": "41de5dcc0fa4ca8c932859777bcb2deb42aed94e"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/kick/lofi_kick_snon_vl3_rr2.flac",
+   "key": "kick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 148900,
+   "sha": "c748716050ede52a0ee8f822ae05001f9c30b016"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/snare/lofi_snare_center_vl10.flac",
+   "key": "snare",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 119981,
+   "sha": "e613d92fe07b57cfac8c56c387b0d9568212b5cf"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/snare/lofi_snare_center_vl17.flac",
+   "key": "snare",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 104609,
+   "sha": "011ef120f2e3c71ecc568633d1ea5db3bc795e12"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/snare/lofi_snare_center_vl24.flac",
+   "key": "snare",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 109976,
+   "sha": "9a58a97ae6efe0fa4ad126db7900e6b69ca4d4c6"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/snare/lofi_snare_crossstick_vl8.flac",
+   "key": "rim",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 168179,
+   "sha": "7622db6154f3b8a52c7842036dfeb936c941cde5"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/snare/lofi_snare_crossstick_vl11.flac",
+   "key": "rim",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 181567,
+   "sha": "3393a5a7f54e98bc576f1c73c3e34fc27a566b58"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl2_rr1.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 42309,
+   "sha": "e02a237af463232bed0e7a25b443a99ef64cbc22"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl2_rr2.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 39719,
+   "sha": "44a8faea59d0c046a705ef9cd9b637de1c9284ac"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl2_rr3.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 47870,
+   "sha": "d96896977c28b52a6a6ba9efd5a6d054063ceab3"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl3_rr1.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 48573,
+   "sha": "9d567de6a16f5435cf2d15ae6a336331c49c688a"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl3_rr2.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 48614,
+   "sha": "88872b9503f426b0824bcba9ebdad7f5290a5912"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_closed_vl3_rr3.flac",
+   "key": "hat",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 50489,
+   "sha": "ea54a81ae153b4e06a12417aeeb3f423fe98d02e"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_half_vl2_rr1.flac",
+   "key": "hat_open",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 125937,
+   "sha": "0265deac6e5571fb97ca58ac0c3446df7417fcca"
+  },
+  {
+   "instrument": "drums",
+   "repo": "drums",
+   "path": "Samples/lofi/hh/lofi_hh_half_vl2_rr2.flac",
+   "key": "hat_open",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 132873,
+   "sha": "c7bbdba59d80256c78b2d5b6c350dd205454e946"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C2_mf_RR2.wav",
+   "key": 36,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 3334902,
+   "sha": "0b91a52c2f733f540f58e7416b96e5595bac74c0"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C3_mf_RR2.wav",
+   "key": 48,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 3308386,
+   "sha": "32d8a3bcade4393952cb50bef37d8dc0eb09423e"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C3_pp_RR2.wav",
+   "key": 48,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1978814,
+   "sha": "3605a4a7b601c273c6874dcaf4c937f21d66d1a5"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C4_mf_RR2.wav",
+   "key": 60,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 2601474,
+   "sha": "53c637f052c5b4ddc5d975d494963fbb57b370fb"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C4_pp_RR2.wav",
+   "key": 60,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1175854,
+   "sha": "7bf1428e674ebf683fc54d8cc460b539eca751e2"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C5_mf_RR2.wav",
+   "key": 72,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 1917910,
+   "sha": "6d052b5ff3f278fdc5763baa28e50e52bdb90533"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C5_pp_RR2.wav",
+   "key": 72,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1680558,
+   "sha": "4c172e4285c39997bc86d066a23779b0d610eafc"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C6_mf_RR2.wav",
+   "key": 84,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 1152126,
+   "sha": "58b056f2da0b1ed5e0eabe74f9954e76d407d594"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C6_pp_RR2.wav",
+   "key": 84,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 987228,
+   "sha": "74c966e1d4dd4e7c99898f93afae0b9ed80eefbf"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C7_mf_RR2.wav",
+   "key": 96,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 577034,
+   "sha": "b46925ef19ae1cad7e08c4e9970f0fd43795436d"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C7_pp_RR2.wav",
+   "key": 96,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 544560,
+   "sha": "c3ddf3ad2a6501dd4b178ec0f7e7aece6d799e37"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G2_mf_RR2.wav",
+   "key": 43,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 3614038,
+   "sha": "85227145b6f1e208db96fefd7276c6743b137999"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G3_mf_RR2.wav",
+   "key": 55,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 3785062,
+   "sha": "220f0911622aaa1147176d287850cdac98bbe7ce"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G3_pp_RR2.wav",
+   "key": 55,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 2436286,
+   "sha": "e6e46d7f2408f049be45046a9491533a516440ba"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G4_mf_RR2.wav",
+   "key": 67,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 1854386,
+   "sha": "4462ae852b9db9a5f4d235a8ff6475e43807678f"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G4_pp_RR2.wav",
+   "key": 67,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1680314,
+   "sha": "a75d4b80defb68e3c88515156ebb13edaa9501d6"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G5_mf_RR2.wav",
+   "key": 79,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 1468242,
+   "sha": "008654a4d88862d186796549b6f0e3f4e216211c"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G5_pp_RR2.wav",
+   "key": 79,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1181794,
+   "sha": "dcad2002a7eda654a7e161cd1c6f99bae56c97b4"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G6_mf_RR2.wav",
+   "key": 91,
+   "layer": 0.6,
+   "tune": 0,
+   "size": 930886,
+   "sha": "1b00fb9ac0c4f067b67ea6b3588bc5254c036360"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G6_pp_RR2.wav",
+   "key": 91,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 547342,
+   "sha": "a7c995535d9f2beba953f58272d65c81854c04a4"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_C2_pp_RR1.wav",
+   "key": 36,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 1866674,
+   "sha": "aad159499f633ad8f5b5f1679ffd00e8c9077085"
+  },
+  {
+   "instrument": "upright",
+   "repo": "vsco",
+   "path": "Keys/Upright Nr1/UR1_G2_pp_RR1.wav",
+   "key": 43,
+   "layer": 0.3,
+   "tune": 0,
+   "size": 2302416,
+   "sha": "06820c56e752e1e6a5f7dbe0da3bc87c9ff461a5"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav",
+   "key": 47,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1585778,
+   "sha": "e3b63f301191c679cea1eaa61a99d3baa9c3fbfe"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_B4_loud_01.wav",
+   "key": 71,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 694454,
+   "sha": "cf36d9cae6614613c17069accbaa46594846c113"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_C2_loud_01.wav",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2236004,
+   "sha": "155e036d3aa04fba9d3389e2cdf3accec9842e01"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1016564,
+   "sha": "fe3ec22b99ed4afdd007d0107d925669e7e1d4c9"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_C6_loud_01.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 472142,
+   "sha": "aa3b9670477cf7d6825cb9e6e3c9446acffa95ee"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_F1_loud_01.wav",
+   "key": 29,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 972392,
+   "sha": "cc5b73c4c0b50ca64a0c484f17d37e825957de50"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav",
+   "key": 53,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1589876,
+   "sha": "646d1490ead56eaf0db10c96ac352c80d3275736"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 551306,
+   "sha": "fadca10c6d332115fa9f586cc37245a008a8a859"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_G2_loud_01.wav",
+   "key": 43,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1855448,
+   "sha": "b73a4b8febfdeb8e86ab13edabd1e663caebd378"
+  },
+  {
+   "instrument": "marimba",
+   "repo": "vsco",
+   "path": "Percussion/Marimba/Marimba_hit_Outrigger_G4_loud_01.wav",
+   "key": 67,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 800102,
+   "sha": "3c6ea81532f6924112581140e8f530e6cc45739d"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_122_rr1.wav",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2037594,
+   "sha": "674ed832a1540ba7c881fa6e8a584c4a324bdcc4"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_128_rr1.wav",
+   "key": 42,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2144350,
+   "sha": "a10aa0b3fd0916b79eb8d402e69bb4477eaeac56"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_134_rr1.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2202602,
+   "sha": "2dc720c4f80f912ede3f3ac138b1f40e0215c450"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_140_rr1.wav",
+   "key": 54,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2139942,
+   "sha": "91c47ef85751aba62d6c8fb4477b19c727b9ebe2"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_146_rr1.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2140890,
+   "sha": "862175f3f2ad7da84ba00509bbc63b1e72227d1a"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_152_rr1.wav",
+   "key": 66,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2163146,
+   "sha": "ec0d00048c2187e2e09a3fb6f9a1a289cabb722b"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_158_rr1.wav",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2143034,
+   "sha": "aaf898acca4946752d6ef5ddde411638fa28784d"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_164_rr1.wav",
+   "key": 78,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2127098,
+   "sha": "086356ba6c497000ab3ad5746bfe322ce68821c1"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_170_rr1.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2165234,
+   "sha": "9c70ecaec5c14162da761be5c089fad1075db374"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_176_rr1.wav",
+   "key": 90,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2069298,
+   "sha": "0d2722382f3f31520f74b01d4e060fbb78435306"
+  },
+  {
+   "instrument": "organ",
+   "repo": "vsco",
+   "path": "Keys/Organ/Quiet/NT5_Man3Quiet_182_rr1.wav",
+   "key": 96,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2115962,
+   "sha": "4b75ea114f83eebe6fb21d4efe49a83a8f56ae01"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2117124,
+   "sha": "1e8972d4e28dbf8b48e348b93c7862f29b0edfab"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1942296,
+   "sha": "1202232193c565a79618a1696913714e9fe1ad20"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_A5_v1_1.wav",
+   "key": 81,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1457676,
+   "sha": "1114c8bf25896d3ee2f7d257c5d81e426fef2cc5"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_C3_v1_1.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2088144,
+   "sha": "50220315ef8ca85e92b8809f6c0e15a0c4954cce"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2009832,
+   "sha": "7be22f8b86e5dc405a10f51dd71d44712d23c9aa"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1930938,
+   "sha": "5dc3e06072700651fe1844aafd304633692c6e97"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_C6_v1_1.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1260120,
+   "sha": "f98e1ff1bc4d3dd23cb689de548e13bbfd48ebbb"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_E3_v1_1.wav",
+   "key": 52,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2802054,
+   "sha": "ee1008bf0f9dde16d2c584b0cca67fc79889d298"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav",
+   "key": 64,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2144718,
+   "sha": "19c052eab97d1e823fd7d8344c05d94dc7dd4733"
+  },
+  {
+   "instrument": "flute",
+   "repo": "vsco",
+   "path": "Woodwinds/Flute/susvib/LDFlute_susvib_E5_v1_1.wav",
+   "key": 76,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1586118,
+   "sha": "14e407aa2cfd07b98585ebf7963d3c30be6f85dc"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_A#2_v1_Main.wav",
+   "key": 46,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1962784,
+   "sha": "8123a9c433d1c021b708f6cf71561755f70799cb"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_A#3_v1_Main.wav",
+   "key": 58,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1190800,
+   "sha": "11e415092b541e1b50288f8b6f6adab99bf78cad"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_A#4_v1_Main.wav",
+   "key": 70,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1238560,
+   "sha": "8ba804ac6a7bdd5ef50aa6fe86fc00d0410fcde4"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_D3_v1_Main.wav",
+   "key": 50,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1717568,
+   "sha": "7aeb7ee276ed4d2beb0a23809c9172dbd60e19cc"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_D4_v1_Main.wav",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1215096,
+   "sha": "e6b7ae503ea74955306ab9daa98a47a5e9f829d9"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_D5_v1_Main.wav",
+   "key": 74,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1183256,
+   "sha": "1f6ce8a04c5c7b19151c0172048b41a3050e0b4e"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_F3_v1_Main.wav",
+   "key": 53,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1141364,
+   "sha": "87e942dcb4b42530959fa73fa2f9136af9d53214"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_F4_v1_Main.wav",
+   "key": 65,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1465564,
+   "sha": "9deac7dbdfc715dd85fbef34d904eb271d20370f"
+  },
+  {
+   "instrument": "oboe",
+   "repo": "vsco",
+   "path": "Woodwinds/Oboe/Vib/Oboe_Vib_F5_v1_Main.wav",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1278544,
+   "sha": "3490a876a34833e0be79bc3e67e45ad4eb0da4a3"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v2_rr1_sum.wav",
+   "key": 46,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1909388,
+   "sha": "4ab307dd0c82ce0900eb7439bdb8d0a1008d4034"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v2_rr1_sum.wav",
+   "key": 58,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1791140,
+   "sha": "c80415402c31b050eb51796e17fba541a24a57a0"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v2_rr1_sum.wav",
+   "key": 70,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1823220,
+   "sha": "4250227b229f8f94ea73ecb3ff4e996bfa1cf91b"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_D2_v2_rr1_sum.wav",
+   "key": 38,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1689164,
+   "sha": "e435f825232aff390c93e0462d9e93e9e488d7ed"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav",
+   "key": 50,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1876188,
+   "sha": "dfffae60b3793d9687b2cb2c9b3850f593c723c6"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v2_rr1_sum.wav",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2047596,
+   "sha": "9efaf747591d3c39b7b6e87a077963a1ac71ae45"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v2_rr1_sum.wav",
+   "key": 74,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1772224,
+   "sha": "d2c1fa23c73a15d50b581b6f83aa9e56e7e01a0c"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_F#5_v2_rr1_sum.wav",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1252444,
+   "sha": "5e103799bb30ef1afa405511230c852b942a9d7c"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v2_rr1_sum.wav",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1835164,
+   "sha": "090db5da13fb0ec67673b6a656887644c923d341"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v2_rr1_sum.wav",
+   "key": 53,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2069572,
+   "sha": "1a445b0610a060c571574916d140344fc60922b2"
+  },
+  {
+   "instrument": "clarinet",
+   "repo": "vsco",
+   "path": "Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav",
+   "key": 65,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2142808,
+   "sha": "9188e6eb2204ec227bac95cf254b9ce20e5d9d58"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_A#0_v1_1.wav",
+   "key": 22,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1604336,
+   "sha": "f99b00f4944c8571dabc04683549935e4a81c987"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_A#1_v1_1.wav",
+   "key": 34,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1305956,
+   "sha": "ddd0d4eace186255cb3cd3fe1f9bfa4bc8507947"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_A1_v1_1.wav",
+   "key": 33,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1590160,
+   "sha": "cb1109d73a34b69c08b52a2398fb0ba4b775f852"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_A3_v1_1.wav",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1713280,
+   "sha": "59c1fb41b41670807ad44d06d0f54fecac4fa0ae"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_C#1_v1_1.wav",
+   "key": 25,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1090836,
+   "sha": "b79ee313cb48502ab0aa8dec46bc9fb5e4077988"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_C2_v1_1.wav",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1121404,
+   "sha": "10ff119e43e0785b606bd4c1586dcb62bf6be6b5"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_C3_v1_1.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1540544,
+   "sha": "346fcf577136aac725b49419a915c92efa078d6a"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_C4_v1_1.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1969476,
+   "sha": "b046554b78d5edaaeb4a81d045833365253bae60"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_D#3_v1_1.wav",
+   "key": 51,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1524036,
+   "sha": "f11eba53f3d278cb38b79af9d62b5b769393bbdd"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_F1_v1_1.wav",
+   "key": 29,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1751604,
+   "sha": "ef632d2b0dc9970afb62c5945413d4da628883fb"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_G#3_v1_1.wav",
+   "key": 56,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1405324,
+   "sha": "9d5e0ac1c1fafd0b650e249a3fc799b9685b4d38"
+  },
+  {
+   "instrument": "bassoon",
+   "repo": "vsco",
+   "path": "Woodwinds/Bassoon/sus/PSBassoon_G2_v1_1.wav",
+   "key": 43,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1509644,
+   "sha": "1802d35ea36b486169050595296b758b41b3bfc7"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav",
+   "key": 34,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2417592,
+   "sha": "573db456092f7eff6af7245819f162828f749e10"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_A0_v1_1.wav",
+   "key": 21,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 947196,
+   "sha": "bec79afe2bde69ed445c52da977b83e31cc81ed7"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2672192,
+   "sha": "d358aadfb3bb1e0f28ab742d96f5418dc750057b"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_C1_v1_1.wav",
+   "key": 24,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1093856,
+   "sha": "eed8f32ab91afd3381e42d0a5d0ad1d2beccbd11"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2519448,
+   "sha": "e53d2d03f0902c9f3a6add7c6bf51122bcc7d573"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_D#1_v1_1.wav",
+   "key": 27,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1425196,
+   "sha": "238de6f129810744e89a22c414daf926e1b55a37"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav",
+   "key": 38,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2500360,
+   "sha": "e63cadc76d2b3e56ee26ad558e52fd633cc8c4b1"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_D4_v1_1.wav",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1445100,
+   "sha": "0d13acd769ecdfc234c416fe859a4eda9aac2f22"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2163124,
+   "sha": "90c68f7833a7aa2325dea7159aad8af4c9b13a76"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_F4_v1_1.wav",
+   "key": 65,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 1477536,
+   "sha": "3061198e82995900230e9ddde1138a076d8dca9f"
+  },
+  {
+   "instrument": "horn",
+   "repo": "vsco",
+   "path": "Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav",
+   "key": 31,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2038728,
+   "sha": "587133d2ed466473bd29438555973d9e75c3285a"
+  },
+  {
+   "instrument": "timpani",
+   "repo": "vsco",
+   "path": "Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav",
+   "key": 41,
+   "layer": 0.5,
+   "tune": -46,
+   "size": 1602676,
+   "sha": "86d8e078c8820d49fd15124fe037cbd667ae8fa2"
+  },
+  {
+   "instrument": "timpani",
+   "repo": "vsco",
+   "path": "Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav",
+   "key": 47,
+   "layer": 0.5,
+   "tune": 14,
+   "size": 1895164,
+   "sha": "23f38123671e904b64b45c694deec814daff98ce"
+  },
+  {
+   "instrument": "timpani",
+   "repo": "vsco",
+   "path": "Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav",
+   "key": 50,
+   "layer": 0.5,
+   "tune": 50,
+   "size": 1608252,
+   "sha": "1996b4911a0c0a0d6f8ef7e5efd823fbcc7612ff"
+  },
+  {
+   "instrument": "timpani",
+   "repo": "vsco",
+   "path": "Percussion/Timpani/Timpani4_Hit_v3_rr1_Sum.wav",
+   "key": 52,
+   "layer": 0.5,
+   "tune": -42,
+   "size": 1012976,
+   "sha": "198b2582307137805b0fccef4e7eb71a4398e953"
+  },
+  {
+   "instrument": "timpani",
+   "repo": "vsco",
+   "path": "Percussion/Timpani/Timpani5_Hit_v3_rr1_Sum.wav",
+   "key": 55,
+   "layer": 0.5,
+   "tune": 45,
+   "size": 1036528,
+   "sha": "52b8d8441ff31e3870572cdbba0ae317c201bfe9"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/A1_mf_d.wav",
+   "key": 33,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 561076,
+   "sha": "daf7871344c04d26eba77a27009ca98db42241be"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/A2_mf_d.wav",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 580366,
+   "sha": "f7f657fb913a162b4742a9ac1c6eb690865147d0"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/A3_mf_d.wav",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 505566,
+   "sha": "3a7ac8847855e6437ec5c210cdc0744f24534033"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/A4_mf_d.wav",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 494866,
+   "sha": "f35c754e60cb61936c990d1be00c023d0145cdb6"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/C1_mf_d.wav",
+   "key": 24,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 680834,
+   "sha": "3a70e8c3612067ced81be1071a4b4b3b245aab2a"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/C2_mf_d.wav",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 559230,
+   "sha": "442eb327ca3962bb9591fe90dcfca487741c519b"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/C3_mf_d.wav",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 596562,
+   "sha": "f22a35e8636b57ca8ff09bb09af3f1deb4ca0ab9"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/C4_mf_d.wav",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 572940,
+   "sha": "dbbae2637c90d4efd2bc242c97463fb22e7a2905"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Eb1_mf_d.wav",
+   "key": 27,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 660652,
+   "sha": "4098b0ec04e44396cc3576b18b773ef599bce4f4"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Eb2_mf_d.wav",
+   "key": 39,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 527266,
+   "sha": "d5ff63ad642ec4847a42de45d5b1d8095d6a8268"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Eb3_mf_d.wav",
+   "key": 51,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 577548,
+   "sha": "1edc43a3cb97b375748b2c93ca88eaf59616a05b"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Eb4_mf_d.wav",
+   "key": 63,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 527458,
+   "sha": "51120be6e8380b7f7cc85cd6532858dde9996ade"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Gb1_mf_d.wav",
+   "key": 30,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 693810,
+   "sha": "0a3bf4f5ecac4e4202a5776b2f7ae713f8312320"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Gb2_mf_d.wav",
+   "key": 42,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 556326,
+   "sha": "35fbc6771ebef0706cce8c36424336e67b6583f6"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Gb3_mf_d.wav",
+   "key": 54,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 621640,
+   "sha": "6a84df82016042c1c045fed7629d2ebd2aba9a44"
+  },
+  {
+   "instrument": "solocello",
+   "repo": "cello",
+   "path": "Samples/sus/Gb4_mf_d.wav",
+   "key": 66,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 617064,
+   "sha": "6dc6b1a89eb6d03328c2cf4a2c227914f360bdb8"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/D#2.flac",
+   "key": 39,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 202512,
+   "sha": "a79413c484c1ec9269003bb22776795ce06a465f"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/F2.flac",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 120165,
+   "sha": "33486a4a40c1560f5faf9927adfed70a89f9958b"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/A2.flac",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 122471,
+   "sha": "5ab5bd25523876cbfb0008a2e21c390607fc8c1b"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/C3.flac",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 97009,
+   "sha": "94ff16cf7d242593f072b4085ddcb7918d9de808"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/E3.flac",
+   "key": 52,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 109663,
+   "sha": "79fc198f6f0cc9a88c7c1bedac2a13f07e36e0f2"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/F#3.flac",
+   "key": 54,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 100951,
+   "sha": "4eb33a23e38bfc55692be717bfc647c836a01f47"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/G#3.flac",
+   "key": 56,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 79319,
+   "sha": "e295efa8f7a624a5890c9f4f244ef6537359f1e6"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/A#3.flac",
+   "key": 58,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 65413,
+   "sha": "536873cab570df32812eef6ac7dd852ffbaeb47e"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/C4.flac",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 66583,
+   "sha": "0f11f4dee54189c58ca7f0553ff392036ea41773"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/D4.flac",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 80992,
+   "sha": "0bdd9cd74d451cb5528e8bc6e8656c1249ff12ce"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/E4.flac",
+   "key": 64,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 98031,
+   "sha": "739df9c58bccaf4da7ee731f267d095da374f8a4"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/F#4.flac",
+   "key": 66,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 84744,
+   "sha": "c506d56d5aebf7cdaf60ccef684720751382d7c8"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/A4.flac",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 104527,
+   "sha": "b2616e0f9b51dde21ce108562af9932bd0675037"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/B4.flac",
+   "key": 71,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 57831,
+   "sha": "79badb5eea01ac9921e12e93bb73f4f384c955c9"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/C#5.flac",
+   "key": 73,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 54098,
+   "sha": "ac8277d61ec24d7aba9b067aa213f78770b3002d"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/D#5.flac",
+   "key": 75,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 44669,
+   "sha": "7ce29409138c59c7cc72cf99af880fe6c52c0d50"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/F5.flac",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 50703,
+   "sha": "f07c96b6c274eb06da5158a33f759c9c332b7292"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/G5.flac",
+   "key": 79,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 49878,
+   "sha": "70113d48e744df040233ad2d92e11c72c2e35192"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/A5.flac",
+   "key": 81,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 53914,
+   "sha": "786f4f0f580c18d88809579949218eefbfee2f57"
+  },
+  {
+   "instrument": "guitar",
+   "repo": "guitar",
+   "path": "samples/B5.flac",
+   "key": 83,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 36008,
+   "sha": "b9a28a12638b57ec77e8ea643bab140ca146365c"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str01.flac",
+   "key": 36,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 522440,
+   "sha": "9582a94e1e442bb6e179f9ffe750739a311ae01d"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str02.flac",
+   "key": 38,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 293947,
+   "sha": "b44e62a5c57806d2adbc5b7793de9e0e0a0d0637"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str03.flac",
+   "key": 40,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 266206,
+   "sha": "76461289144d94c30d56fb79aa3f00e905d670a2"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str04.flac",
+   "key": 41,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 252927,
+   "sha": "3528adc1ab5b4e309c4df189089255351755393a"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str05.flac",
+   "key": 43,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 278772,
+   "sha": "7bc58a171e563c61a5531a1e3436640805102803"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str06.flac",
+   "key": 45,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 507397,
+   "sha": "b078f9654081f98e878531aa4517718b4813d895"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str07.flac",
+   "key": 47,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 448260,
+   "sha": "88d149f7b80657f909bbaa1a3631562553c1b2af"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str08.flac",
+   "key": 48,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 368671,
+   "sha": "98a96c933882789a255e97082d03c3d6ef159c2c"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str09.flac",
+   "key": 50,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 316470,
+   "sha": "de2321128a7b547b2d5812ba58f98e6be77ee0eb"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str10.flac",
+   "key": 52,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 409489,
+   "sha": "4270879734bbe8e0853406775eac8345b9b1ab07"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str11.flac",
+   "key": 53,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 342384,
+   "sha": "eba10a5714b7e4735370bde8d09b10434769ccfa"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str12.flac",
+   "key": 55,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 365668,
+   "sha": "ac4f410441aa1019ec61aa0cef870f281ba22766"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str13.flac",
+   "key": 57,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 318601,
+   "sha": "acdedaf0dcd6cf2232f6c81ce950b90106611a07"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str14.flac",
+   "key": 59,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 318885,
+   "sha": "7b185649c9cac405b134c69220f135c3311cdd27"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str15.flac",
+   "key": 60,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 302609,
+   "sha": "9d34578d5b43d449bfea52c77c537d69686db832"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str16.flac",
+   "key": 62,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 182870,
+   "sha": "eb9f0b1bb75e9d9529fad57dc5bdff1304ca8ff0"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str17.flac",
+   "key": 64,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 160534,
+   "sha": "b985906ce4322769c6e07f4bc2fa5b58e9c5ce60"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str18.flac",
+   "key": 65,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 298597,
+   "sha": "9d48cd4828fef149b7992c00a057ba725b987f02"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str19.flac",
+   "key": 67,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 266643,
+   "sha": "9bfc3e4a843fa9b9e9b371c8b703c8259a037295"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str20.flac",
+   "key": 69,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 257697,
+   "sha": "49e2d50765876b59df7c537d97aac3a1dfa171cc"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str21.flac",
+   "key": 71,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 218350,
+   "sha": "989bffc9c52f8040cfa8083775deca20775f4919"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str22.flac",
+   "key": 72,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 260985,
+   "sha": "e1886edfd0e7ab062fc8d5809ff26fdb3771e133"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str23.flac",
+   "key": 74,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 219450,
+   "sha": "77871c849cc4720b055bb0df1908cf5d8802e393"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str24.flac",
+   "key": 76,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 198580,
+   "sha": "608ab8e1e2ab83dd0e95ad223d21b93fa840c493"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str25.flac",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 193258,
+   "sha": "6d7a127a4105a2e5cd5b2d25ea2320843937c06a"
+  },
+  {
+   "instrument": "sitar",
+   "repo": "gm",
+   "path": "Discord GM/Melodic/105-Sitar/Str26.flac",
+   "key": 79,
+   "layer": 0.5,
+   "tune": 0,
+   "size": 174431,
+   "sha": "813ba5e7fee7c8af9abb43942497d2cab26f07b6"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_dhec.flac",
+   "key": "dhec",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 10228,
+   "sha": "01e7a5108a33d2382611aa6af765779753e0e4c9"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe1.flac",
+   "key": "ghe1",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 18001,
+   "sha": "127023f1db86ddb8cc7601b6cc49734c201498e0"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe2.flac",
+   "key": "ghe2",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 77513,
+   "sha": "1c07aaed8a707408f9b5c0725473b50b2f677daf"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe3.flac",
+   "key": "ghe3",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 68797,
+   "sha": "2f7fcc4f924bce0bf8c1a892604c0aab6aa66603"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe4.flac",
+   "key": "ghe4",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 24456,
+   "sha": "331399d79f0b923ae694aeb355587a912a24e6c8"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe5.flac",
+   "key": "ghe5",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 90408,
+   "sha": "c96910a9cd5033cab03110b19357b2f9a2522259"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe6.flac",
+   "key": "ghe6",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 105533,
+   "sha": "2dd90182fafd8ade7c03bc8d4751b7a9f3684e7e"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe7.flac",
+   "key": "ghe7",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 62033,
+   "sha": "0f8d6f036bb7dd58d59f93ba9748b7ce0389e810"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ghe8.flac",
+   "key": "ghe8",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 18143,
+   "sha": "1572904e7c8803b52fabd9810a5280c45b673447"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ke1.flac",
+   "key": "ke1",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2686,
+   "sha": "69fef794b4e5edae5b9d8bfedc7bcdb6cfbfdaa8"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ke2.flac",
+   "key": "ke2",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 2782,
+   "sha": "c6b6179c0240746d4378a34766ac3f3e1da181a4"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_ke3.flac",
+   "key": "ke3",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 3341,
+   "sha": "16d4031f9887d94789cd99340c5d32fd6a618d65"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_na.flac",
+   "key": "na",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 18123,
+   "sha": "6cf5dfd658ddcea4b4ec4ec808c661f01ce39488"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_na_o.flac",
+   "key": "na_o",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 41211,
+   "sha": "a08eac55d46598341cf5f2df64d21b65e2c4dcce"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_na_s.flac",
+   "key": "na_s",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 8164,
+   "sha": "d57ea776c520881fd6d9a9ffc93027f565cfe97f"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_re.flac",
+   "key": "re",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 8512,
+   "sha": "1622fdddeb239f2ac6196da135753de8c2d8a3c6"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tas1.flac",
+   "key": "tas1",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 28895,
+   "sha": "4be434217fd4f20d707511b70b912c2f7fa8830c"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tas2.flac",
+   "key": "tas2",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 35586,
+   "sha": "87b5cf115e5d52233ca41e6f1f0d5ef38152a9df"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tas3.flac",
+   "key": "tas3",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 35045,
+   "sha": "0f1325f84e89bde07b72e20989949a1185b9c939"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_te1.flac",
+   "key": "te1",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 5955,
+   "sha": "b014669ec7674b24f7d58dd8511c2eb5acc1240a"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_te2.flac",
+   "key": "te2",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 9670,
+   "sha": "3fbd6e93750a295e017de4f6dcdc9d6a524782e7"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_te_m.flac",
+   "key": "te_m",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 7390,
+   "sha": "09224b06ea6cea0b9fb23d64319a1bd0fb75cdf1"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_te_ne.flac",
+   "key": "te_ne",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 6190,
+   "sha": "d6466c898eececdceb281c040081712070a866bd"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tun1.flac",
+   "key": "tun1",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 55873,
+   "sha": "7b56a52603ef0791eef92313c7b8dd4cc1aaf59b"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tun2.flac",
+   "key": "tun2",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 67653,
+   "sha": "a8f65dfc9c5be3e1bfac8debd09785ba3a7c1296"
+  },
+  {
+   "instrument": "tabla",
+   "repo": "tabla",
+   "path": "etc/samples/tabla_tun3.flac",
+   "key": "tun3",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 52065,
+   "sha": "a1d069e4d128cf5e99bdd1b9035d824f56ed973a"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl3_rr1_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 97064,
+   "sha": "02b2b8a3e5182aed52cb57ca18ed7ce51d13f4d9"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl3_rr2_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 97064,
+   "sha": "30264153d32b581dd2eb6b186a75c904f3edb5e5"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl6_rr1_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 97064,
+   "sha": "79e7c8f7f0b9fddbdea77902601808cedfcc85fc"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl6_rr2_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 97064,
+   "sha": "8aaedbf76e6912d3bd48dc443818766aba51aefe"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl9_rr1_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 114704,
+   "sha": "8cb1f3ecb2086458b02752e3af4d8c179ca9a15c"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_main/snare_hit_vl9_rr2_top.wav",
+   "key": "brush",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 114704,
+   "sha": "ef04f76408c12d20fcefa765b7fd6d8db91976a4"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_stir/stir_dl2_rr1.wav",
+   "key": "stir",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 796818,
+   "sha": "ac4dcce72abfdfe2f86795f60a2ddce74add3fd9"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/snare_stir/stir_dl2_rr2.wav",
+   "key": "stir",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 796830,
+   "sha": "41f96154c113a67b85a789294455981a35cdd096"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/ride/ride_vl4_rr1.wav",
+   "key": "ride",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 511872,
+   "sha": "a6940a39e4b20c1df89abe0085895ad66a7b29ab"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/ride/ride_vl4_rr2.wav",
+   "key": "ride",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 511872,
+   "sha": "0cc9d16d0bb206da3a77e8be65ad30b4ebb18408"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/ride/ride_vl7_rr1.wav",
+   "key": "ride",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 600072,
+   "sha": "9ca7f0f0acae021cb3822c7542f25d6a5da98551"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/ride/ride_vl7_rr2.wav",
+   "key": "ride",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 600072,
+   "sha": "c4488211c6e62e56b5a3676771db97940a4dae43"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/hat_foot/hh_foot_vl5_rr1.wav",
+   "key": "chick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 88434,
+   "sha": "adc7fe8aa7feb0b53627cb52577dfb1bc9aaa0f6"
+  },
+  {
+   "instrument": "brushes",
+   "repo": "brushes",
+   "path": "Samples/hat_foot/hh_foot_vl5_rr2.wav",
+   "key": "chick",
+   "layer": 0.5,
+   "tune": 0,
+   "size": 88434,
+   "sha": "54902f4a454a663107cd158b6149c666ae7e1262"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-68-1865.wav",
+   "key": 68,
+   "layer": 0.5,
+   "tune": -2,
+   "size": 320000,
+   "sha": "c6043b26f03d79be2b301d66aa07ec33592175d5"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-70-1866.wav",
+   "key": 70,
+   "layer": 0.5,
+   "tune": -3,
+   "size": 320000,
+   "sha": "a23816c0e828d76ccc406f8757c8ed5a9deceb6a"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-72-1867.wav",
+   "key": 72,
+   "layer": 0.5,
+   "tune": -1,
+   "size": 320000,
+   "sha": "eaedae37c841322f9aa051de903cd46cdbed8009"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-73-1868.wav",
+   "key": 73,
+   "layer": 0.5,
+   "tune": -7,
+   "size": 320000,
+   "sha": "7f8db2f357e4b65c0ac8069952a1453d45d9acbf"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-75-1869.wav",
+   "key": 75,
+   "layer": 0.5,
+   "tune": 5,
+   "size": 320000,
+   "sha": "57236be156d5f2b59e655ce9089e9f5aed849113"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-77-1870.wav",
+   "key": 77,
+   "layer": 0.5,
+   "tune": 9,
+   "size": 320000,
+   "sha": "cfdf7f868c677e0d3db11f9921c0677e9a0125f4"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-79-1871.wav",
+   "key": 79,
+   "layer": 0.5,
+   "tune": -9,
+   "size": 320000,
+   "sha": "912dde5dfa3b306b4c6b7fe94620e6770108c92b"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-80-1872.wav",
+   "key": 80,
+   "layer": 0.5,
+   "tune": -3,
+   "size": 320000,
+   "sha": "c79643416b237b48c001ef53ee3ed5d6430c94df"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-82-1873.wav",
+   "key": 82,
+   "layer": 0.5,
+   "tune": -6,
+   "size": 320000,
+   "sha": "1ff90b73b3b7ab7db9ddb8070824275a7f9e04b6"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-84-1874.wav",
+   "key": 84,
+   "layer": 0.5,
+   "tune": -12,
+   "size": 320000,
+   "sha": "fa590c44f41738b40679b50c0226376a4e836488"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-85-1875.wav",
+   "key": 85,
+   "layer": 0.5,
+   "tune": -8,
+   "size": 320000,
+   "sha": "18873a0b36f7843603b9b2857ab2688c96aadf54"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-87-1876.wav",
+   "key": 87,
+   "layer": 0.5,
+   "tune": -5,
+   "size": 320000,
+   "sha": "460d9ea79d00be2ad37dd730de523fc04ed43828"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-89-1877.wav",
+   "key": 89,
+   "layer": 0.5,
+   "tune": -5,
+   "size": 320000,
+   "sha": "028ae57754f19718f8a14a9e43c019dd6e5c327b"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-91-1878.wav",
+   "key": 91,
+   "layer": 0.5,
+   "tune": -12,
+   "size": 320000,
+   "sha": "133deb423e732fc1c0463df2386809d632899990"
+  },
+  {
+   "instrument": "musicbox",
+   "repo": "musicbox",
+   "path": "Sardin-92-1879.wav",
+   "key": 92,
+   "layer": 0.5,
+   "tune": -19,
+   "size": 320000,
+   "sha": "e564912b33467bcc82291054858018432f8a9951"
+  }
+ ]
+}

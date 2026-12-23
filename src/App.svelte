@@ -1,0 +1,156 @@
+<script lang="ts">
+  import { session } from "./lib/app";
+  import Stage from "./components/Stage.svelte";
+  import StylePicker from "./components/StylePicker.svelte";
+  import Hero from "./components/Hero.svelte";
+  import Dock from "./components/Dock.svelte";
+  import Mixer from "./components/Mixer.svelte";
+  import Timers from "./components/Timers.svelte";
+  import Saved from "./components/Saved.svelte";
+  import Settings from "./components/Settings.svelte";
+  import Icon from "./components/Icon.svelte";
+
+  const TABS = [
+    { id: "mixer", label: "Mixer", view: Mixer },
+    { id: "timers", label: "Timers", view: Timers },
+    { id: "saved", label: "Saved", view: Saved },
+    { id: "settings", label: "Settings", view: Settings },
+  ];
+  let tab = $state("mixer");
+  let open = $state(false); // only matters where the panel is a sheet or drawer
+  const View = $derived(TABS.find(t => t.id === tab)!.view);
+
+  function show(id: string) {
+    open = !(open && tab === id);
+    tab = id;
+  }
+
+  function keys(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape") return void (open = false);
+    const on = event.target as HTMLElement;
+    if (on.matches("input, select, textarea")) return;
+    const key = event.key.toLowerCase();
+    if (key === " ") {
+      if (on.matches("button, a")) return; // the button handles it
+      session.toggle();
+    } else if (key === "n") session.changeTune();
+    else if (key === "s") session.toggleSaved();
+    else if (key === "arrowup") session.setVolume(session.settings.volume + 0.05);
+    else if (key === "arrowdown") session.setVolume(session.settings.volume - 0.05);
+    else return;
+    event.preventDefault();
+  }
+
+  // Short messages go away by themselves.
+  $effect(() => {
+    if (!session.notice || session.queued !== null) return;
+    const timer = setTimeout(() => (session.notice = ""), 8000);
+    return () => clearTimeout(timer);
+  });
+
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.setActionHandler("play", () => session.start());
+    navigator.mediaSession.setActionHandler("pause", () => session.stop());
+    navigator.mediaSession.setActionHandler("nexttrack", () => session.changeTune());
+  }
+</script>
+
+<svelte:window onkeydown={keys} onhashchange={() => session.openLink(location.hash)} />
+<svelte:document onvisibilitychange={() => session.tick()} />
+
+<Stage />
+
+<div class="app" style:--hue={session.style.hue}>
+  <header>
+    <a class="logo" href="/" aria-label="driftmusic">
+      <img src="/icon.svg" alt="" width="30" height="30" /> <span>driftmusic</span>
+    </a>
+    <nav aria-label="Panels">
+      {#each TABS as { id, label } (id)}
+        <button aria-expanded={open && tab === id} aria-controls="panel" onclick={() => show(id)}>
+          <Icon name={id} size={18} /> <span>{label}</span>
+        </button>
+      {/each}
+    </nav>
+  </header>
+
+  <main>
+    <div class="library"><StylePicker /></div>
+    <div class="centre"><Hero /></div>
+    <aside id="panel" class={{ open }} aria-label="Panel">
+      <div class="tabs">
+        <div class="segmented" role="tablist">
+          {#each TABS as { id, label } (id)}
+            <button role="tab" aria-selected={tab === id} onclick={() => (tab = id)}>{label}</button>
+          {/each}
+        </div>
+        <button class="icon close" onclick={() => (open = false)} aria-label="Close panel"><Icon name="close" /></button>
+      </div>
+      <div class="body" role="tabpanel"><View /></div>
+    </aside>
+    {#if open}<button class="scrim" onclick={() => (open = false)} aria-label="Close panel" tabindex="-1"></button>{/if}
+  </main>
+
+  <div class="player"><Dock /></div>
+</div>
+
+<style>
+  /* Accent colours follow the style being played. */
+  .app { --accent: hsl(var(--hue) 82% 76%); --accent-soft: hsl(var(--hue) 70% 62% / 0.17); height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  :global([data-theme="light"]) .app { --accent: hsl(var(--hue) 62% 40%); --accent-soft: hsl(var(--hue) 70% 50% / 0.13); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(18px, env(safe-area-inset-right)) 6px max(18px, env(safe-area-inset-left)); }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+  nav { display: flex; gap: 6px; }
+  nav button { display: inline-flex; align-items: center; gap: 7px; }
+  nav button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+
+  main { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); min-height: 0; position: relative; }
+  .library { overflow-y: auto; padding: 10px 14px 24px 18px; scrollbar-width: thin; }
+  .centre { overflow-y: auto; padding: 12px 20px; }
+
+  aside {
+    position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; width: min(380px, 100%);
+    display: grid; grid-template-rows: auto minmax(0, 1fr);
+    background: var(--bg);
+    border-left: 1px solid var(--line);
+    transform: translateX(105%); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  aside.open { transform: none; visibility: visible; }
+  .tabs { display: flex; gap: 8px; padding: 12px; align-items: center; }
+  .tabs .segmented { flex: 1; }
+  .tabs .segmented button { padding-inline: 6px; font-size: 13px; }
+  .body { overflow-y: auto; padding: 6px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .scrim { position: fixed; inset: 0; z-index: 10; border: 0; border-radius: 0; background: rgb(0 0 0 / 0.45); }
+  .scrim:active { transform: none; }
+
+  /* Wide screens: the panel is always there, so the header buttons are not needed. */
+  @media (min-width: 1200px) and (min-height: 501px) {
+    nav, .close, .scrim { display: none; }
+    main { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr) 360px; }
+    aside { position: static; width: auto; min-height: 0; transform: none; visibility: visible; background: var(--surface); transition: none; }
+  }
+  @media (min-width: 1900px) {
+    main { grid-template-columns: 560px minmax(0, 1fr) 420px; }
+  }
+
+  /* Phones: one scrolling page, player fixed at the bottom, panels as bottom sheets. */
+  @media (max-width: 759px) {
+    .app { display: block; height: auto; min-height: 100dvh; padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+    header { padding-inline: 14px; }
+    .logo span { font-size: 16px; }
+    nav button { width: 44px; padding: 0; justify-content: center; }
+    nav span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    main { display: flex; flex-direction: column; }
+    .library { order: 2; overflow: visible; padding: 18px 12px; }
+    .centre { overflow: visible; padding: 14px 16px 4px; }
+    .player { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: var(--bg); }
+    aside { top: auto; left: 0; width: auto; height: min(78dvh, 640px); border-left: 0; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; transform: translateY(105%); }
+    aside.open { transform: none; }
+  }
+  @media (max-width: 359px) {
+    .logo span { display: none; }
+  }
+</style>
