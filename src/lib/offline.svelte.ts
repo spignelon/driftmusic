@@ -1,13 +1,24 @@
 // Saves every recording on the device, so that all styles play without a network.
 // The app itself is stored by the service worker, which also answers from this same cache.
 const CACHE = "driftmusic-samples"; // named in vite.config.ts too
-const AT_ONCE = 6;
+const AT_ONCE = 6, QUIETLY = 2; // recordings at a time: when asked, and by itself
+const WANTED = "driftmusic:offline"; // remembers that the listener asked for everything
 export const MEGABYTES = 25; // all recordings together; checked by tests/offline.test.mjs
+
+function remembered() {
+  try { return localStorage.getItem(WANTED); } catch { return "no"; } // private mode
+}
+
+function want(value: boolean) {
+  offline.wanted = value;
+  try { localStorage.setItem(WANTED, value ? "yes" : "no"); } catch { /* private mode */ }
+}
 
 export const offline = $state({
   supported: "serviceWorker" in navigator && "caches" in globalThis,
   total: 0,
   saved: 0,
+  wanted: remembered() === "yes",
   busy: false,
   kept: true, // the browser promised not to clear it when space runs low
   error: "",
@@ -27,13 +38,31 @@ async function missing() {
 export async function checkOffline() {
   if (!offline.supported || offline.busy) return;
   try {
-    await missing();
+    const { left } = await missing();
+    // Complete, but from before the site remembered the wish.
+    if (!left.length && remembered() === null) want(true);
     offline.kept = (await navigator.storage?.persisted?.()) ?? true;
   } catch { /* offline before the first visit finished: nothing to report */ }
 }
 
 let stopper: AbortController | null = null;
-export const cancelDownload = () => stopper?.abort();
+export function cancelDownload() {
+  want(false);
+  stopper?.abort();
+}
+
+// Whoever asked for everything also gets the recordings that a new version brings.
+export function keepComplete() {
+  const topUp = async () => {
+    if (!navigator.onLine || document.hidden) return;
+    await checkOffline();
+    const frugal = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (offline.wanted && offline.saved < offline.total && !frugal) await download(true);
+  };
+  addEventListener("online", topUp);
+  document.addEventListener("visibilitychange", topUp);
+  topUp();
+}
 
 const appStored = (signal: AbortSignal) => Promise.race([
   navigator.serviceWorker.ready,
@@ -44,16 +73,17 @@ const appStored = (signal: AbortSignal) => Promise.race([
   }),
 ]);
 
-export async function download() {
+export async function download(quietly = false) {
   if (offline.busy) return;
   const { signal } = (stopper = new AbortController());
   offline.busy = true;
   offline.error = "";
   try {
     // Firefox asks the listener about this, so do not wait for the answer.
-    navigator.storage?.persist?.().then(kept => (offline.kept = kept), () => {});
+    if (!quietly) want(true);
+    if (!quietly) navigator.storage?.persist?.().then(kept => (offline.kept = kept), () => {});
     const { cache, left } = await missing();
-    await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    await Promise.all(Array.from({ length: quietly ? QUIETLY : AT_ONCE }, async () => {
       for (let file; (file = left.pop()) && !signal.aborted; offline.saved++) {
         const response = await fetch(file, { signal });
         // A missing file may be answered with a web page; never keep that.
@@ -65,7 +95,8 @@ export async function download() {
   } catch (error) {
     if (!signal.aborted) {
       offline.error = (error as Error).name === "QuotaExceededError" ? "There is not enough free space on this device."
-        : !navigator.onLine || error instanceof TypeError ? "The connection was lost. What was saved is kept, so you can carry on later."
+        : quietly ? "" // it tries again by itself
+        : !navigator.onLine || error instanceof TypeError ? "The connection was lost. What was saved is kept, and the rest follows when you are online."
         : `The download stopped: ${(error as Error).message}.`;
       stopper.abort(); // and the other lanes with it
     }

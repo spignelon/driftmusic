@@ -1,6 +1,7 @@
 // "Download for offline", on the built site with its service worker.
 import { test, expect, type Page } from "@playwright/test";
 import { CATALOG_IDS } from "./styles";
+import { serve, type Site } from "./site";
 
 const URL_ = "http://127.0.0.1:4175/";
 async function settings(page: Page) {
@@ -65,8 +66,7 @@ test("stopped, or cut off, it carries on from there", async ({ page, context, br
   await context.setOffline(true);
   await expect(page.getByRole("alert")).toContainText("connection was lost");
   expect(await saved(page)).toBeLessThan(396);
-  await context.setOffline(false);
-  await start(page).click();
+  await context.setOffline(false); // no need to press again
   await expect(done(page)).toBeVisible({ timeout: 60_000 });
   expect(await saved(page)).toBe(396);
 });
@@ -78,4 +78,97 @@ test("a web page sent in place of a recording is not saved", async ({ page, cont
   await settings(page);
   await start(page).click();
   await expect(page.getByRole("alert")).toContainText("recording is missing");
+});
+
+test.describe("an update with new instruments", () => {
+  let site: Site;
+  test.beforeEach(async () => { site = await serve(); site.without = ["sitar", "tanpura"]; });
+  test.afterEach(() => site.close());
+
+  // Reopens the page until the new version has taken over.
+  async function update(page: Page) {
+    site.version = 2;
+    site.without = [];
+    site.sent = [];
+    await page.reload();
+    await expect(page).toHaveTitle(/^v2 /, { timeout: 20_000 });
+  }
+
+  test("saves the new sounds by itself, and only those", async ({ page, context, browserName }) => {
+    await page.goto(site.url);
+    await settings(page);
+    await start(page).click();
+    await expect(done(page)).toBeVisible({ timeout: 60_000 });
+    const before = await saved(page);
+    expect(before).toBeLessThan(396);
+    await update(page);
+    await expect.poll(() => saved(page), { timeout: 20_000 }).toBe(396);
+    expect(new Set(site.sent).size).toBe(396 - before);
+    await settings(page);
+    await expect(done(page)).toBeVisible();
+    if (browserName !== "chromium") return; // offline mode
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('[data-style="indian"]').click();
+    await expect(page.locator(".dock")).toHaveAttribute("data-heard", "indian", { timeout: 45_000 });
+  });
+
+  test("leaves everyone else's data alone", async ({ page }) => {
+    await page.goto(site.url);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+    await update(page);
+    await page.waitForTimeout(2000);
+    expect(site.sent).toEqual([]);
+  });
+
+  test("a download from before this was remembered counts, and Stop is respected", async ({ page }) => {
+    await page.goto(site.url);
+    await settings(page);
+    await start(page).click();
+    await expect(done(page)).toBeVisible({ timeout: 60_000 });
+    await page.evaluate(() => localStorage.removeItem("driftmusic:offline"));
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("driftmusic:offline"))).toBe("yes");
+    await page.evaluate(() => localStorage.setItem("driftmusic:offline", "no")); // as Stop download does
+    await update(page);
+    await page.waitForTimeout(2000);
+    expect(site.sent).toEqual([]);
+  });
+
+  test("without a connection it waits, then carries on once online", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "offline mode");
+    await page.goto(site.url);
+    await settings(page);
+    await start(page).click();
+    await expect(done(page)).toBeVisible({ timeout: 60_000 });
+    const all = await saved(page);
+    // Lose a few, as if the update had come just before the train entered a tunnel.
+    await page.evaluate(async () => {
+      const cache = await caches.open("driftmusic-samples");
+      for (const key of (await cache.keys()).slice(0, 9)) await cache.delete(key);
+    });
+    await context.setOffline(true);
+    await page.reload();
+    await settings(page);
+    await expect(page.getByText("Some sounds are still missing")).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await context.setOffline(false);
+    await expect(done(page)).toBeVisible({ timeout: 20_000 });
+    expect(await saved(page)).toBe(all);
+  });
+
+  test("released while offline: both the version and its sounds arrive with the connection", async ({ page, context, browserName }) => {
+    test.skip(browserName !== "chromium", "offline mode");
+    await page.goto(site.url);
+    await settings(page);
+    await start(page).click();
+    await expect(done(page)).toBeVisible({ timeout: 60_000 });
+    await context.setOffline(true);
+    await page.reload();
+    Object.assign(site, { version: 2, without: [] });
+    await expect(page).toHaveTitle(/^v1 /);
+    await context.setOffline(false);
+    await expect(page).toHaveTitle(/^v2 /, { timeout: 20_000 });
+    await expect.poll(() => saved(page), { timeout: 20_000 }).toBe(396);
+  });
 });
