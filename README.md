@@ -1,11 +1,17 @@
+<div align="center">
+
+<img src="public/icon.svg" alt="Drift Music logo" width="120">
+
 # Drift Music
 
 **Music that didn't exist until you pressed play.**
 
-An original composition, written live on your device from its own randomness, mathematics and
-probability. No AI.
+An original composition, written live on your device from its own randomness,<br>
+mathematics and probability. No AI.
 
 ### [▶ Listen now at music.ujjawalsaini.com](https://music.ujjawalsaini.com)
+
+</div>
 
 Press play and Drift Music starts writing: a chord, a rhythm, a melody, a player's touch, bar after
 bar, for as long as you listen. There are no songs inside. Only short recordings of single
