@@ -37,8 +37,9 @@ const SOFTENED = new Set(["piano", "epiano", "guitar"]);
 const STRUCK = new Set(["piano", "upright"]), TILT = 14, TREBLE = 2500;
 
 // Transitions. Ramps are exponential, so they sound even to the ear.
-export const FADE = 8; // seconds down, and again up, when a tune changes by itself
-export const PAUSE = 1.5; // near silence in between
+// The same for every change: by button, by timer, and when a style moves on by itself.
+export const FADE = 3; // seconds down, and again up
+export const PAUSE = 0.5; // near silence in between
 export const FLOOR = 0.004; // about -48 dB: as low as a fade goes before the cut
 
 // ------------------------------------------------------------------- samples
@@ -329,16 +330,20 @@ export class Player {
       at += PAUSE;
       gain.setValueAtTime(FLOOR, at);
       gain.exponentialRampToValueAtTime(1, at + FADE);
-      this.dipping = false;
+      this.dipping = null;
     } else if (this.dipping && left === undefined) { // the listener held the tune after all
+      const { start, end } = this.dipping;
       gain.cancelScheduledValues(now);
-      gain.setValueAtTime(FLOOR, now);
-      gain.exponentialRampToValueAtTime(1, now + 3);
-      this.dipping = false;
-    } else if (!this.dipping && left !== undefined && left * bar.duration <= FADE + bar.duration / 2) {
-      gain.setValueAtTime(1, at);
-      gain.exponentialRampToValueAtTime(FLOOR, at + left * bar.duration);
-      this.dipping = true;
+      gain.setValueAtTime(FLOOR ** Math.max(0, Math.min(1, (now - start) / (end - start))), now);
+      gain.exponentialRampToValueAtTime(1, now + FADE);
+      this.dipping = null;
+    } else if (left !== undefined && left * bar.duration < FADE + bar.duration && !(this.dipping?.start <= now)) {
+      // Aim to reach silence exactly at the join, and aim again if a last bar turns out slower.
+      const end = at + left * bar.duration, start = Math.max(now, end - FADE);
+      if (this.dipping) gain.cancelScheduledValues(this.dipping.start);
+      gain.setValueAtTime(1, start);
+      gain.exponentialRampToValueAtTime(FLOOR, end);
+      this.dipping = { start, end };
     }
     this.piece = piece;
   }

@@ -63,27 +63,33 @@ for (const style of ["lofi", "piano", "indian", "chiptune"]) {
     const before = mean(db, change - 15, change);
     const quiet = mean(db, change + FADE, change + FADE + PAUSE);
     const after = mean(db, change + 2 * FADE + PAUSE + 1, 59);
-    const curve = [1, 3, 5, 7].map(s => drop(change + s - 0.5));
+    const curve = [0, 1, 2].map(s => drop(change + s));
     console.log(style, { before: before.toFixed(1), quiet: quiet.toFixed(1), after: after.toFixed(1), fall: curve.map(Math.round), peak: peak.toFixed(2) });
     expect(quiet).toBeLessThan(before - 30);
     expect(after).toBeGreaterThan(before - 9);
-    // Falls step by step, about 6 dB a second, rather than cutting.
-    curve.slice(1).forEach((value, i) => expect(value).toBeLessThan(curve[i] - 6));
+    // Falls step by step, about 16 dB a second, rather than cutting.
+    curve.slice(1).forEach((value, i) => expect(value).toBeLessThan(curve[i] - 8));
     expect(curve[0]).toBeGreaterThan(-12);
     expect(peak).toBeLessThan(1);
+    // Short: untouched just before, and back within a few seconds.
+    expect(FADE * 2 + PAUSE).toBeLessThan(7);
+    expect(Math.abs(drop(change - 1))).toBeLessThan(1);
   });
 }
 
-for (const [style, seconds] of [["lofi", 240], ["jazz", 260], ["chiptune", 140]] as const) {
+for (const [style, seconds] of [["lofi", 240], ["jazz", 260], ["chiptune", 140], ["waltz", 175], ["piano", 190]] as const) {
   test(`${style}: moving to the next piece by itself is softened`, async ({ page }) => {
-    const { db, pieces, PAUSE } = await render(page, { style, seconds });
+    const { db, pieces, FADE, PAUSE } = await render(page, { style, seconds });
     const joins = pieces.filter(p => p < seconds - 20);
     expect(joins.length).toBeGreaterThan(0);
     for (const at of joins) {
-      const quiet = mean(db, at - PAUSE + 0.5, at), before = mean(db, at - 30, at - 10), after = mean(db, at + 9, at + 19);
+      const quiet = mean(db, at - PAUSE, at), before = mean(db, at - 30, at - 10), after = mean(db, at + 9, at + 19);
       console.log(style, "join at", at.toFixed(1), { quiet: quiet.toFixed(1), before: before.toFixed(1), after: after.toFixed(1) });
       expect(quiet).toBeLessThan(before - 18);
       expect(quiet).toBeLessThan(after - 18);
+      // Full loudness until the short fade begins, and again soon after it.
+      expect(mean(db, at - PAUSE - FADE - 3, at - PAUSE - FADE)).toBeGreaterThan(before - 10);
+      expect(mean(db, at + FADE, at + FADE + 3)).toBeGreaterThan(after - 10);
     }
   });
 }
