@@ -54,12 +54,12 @@ export class Session {
   #sleepFading = false;
   #phaseEnd = 0;
 
-  get style() { return BY_ID[this.settings.style] ?? BY_ID.lofi; }
+  get style() { return BY_ID[this.settings.style] ?? BY_ID.piano; }
   get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] ?? 0; }
   get time() { return this.#audio?.ctx.currentTime ?? 0; }
 
   constructor() {
-    if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "lofi";
+    if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "piano";
     this.openLink(location.hash);
   }
 
@@ -394,7 +394,7 @@ export class Session {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
     if (this.playing) navigator.mediaSession.metadata = new MediaMetadata({
-      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "driftmusic",
+      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "Drift Music",
       artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
   }
@@ -511,7 +511,7 @@ export class Session {
     if (!tune) return;
     const url = `${location.origin}${location.pathname}${toHash(tune)}`;
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "driftmusic", url });
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "Drift Music", url });
       else {
         await navigator.clipboard.writeText(url);
         this.notice = "Link copied.";

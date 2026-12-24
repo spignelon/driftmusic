@@ -19,6 +19,6 @@ for (const size of [192, 512]) await shot(`icon-${size}.png`, size, size, icon(s
 await shot("maskable-512.png", 512, 512, `<div style="background:#0a0b10;width:512px;height:512px;display:grid;place-items:center">${icon(410)}</div>`);
 await shot("share.png", 1200, 630, `<div style="width:1200px;height:630px;display:flex;align-items:center;justify-content:center;gap:56px;
   background:radial-gradient(circle at 30% 40%,#2b2550,#0a0b10 70%);color:#f2f0fa;font-family:Inter,system-ui,sans-serif">
-  ${icon(240)}<div><div style="font-size:96px;font-weight:700;letter-spacing:-.03em">driftmusic</div>
+  ${icon(240)}<div><div style="font-size:96px;font-weight:700;letter-spacing:-.03em">Drift Music</div>
   <div style="font-size:34px;color:#b4b1c8;max-width:640px;margin-top:12px">Endless focus music composed from mathematics. No AI model.</div></div></div>`);
 await browser.close();

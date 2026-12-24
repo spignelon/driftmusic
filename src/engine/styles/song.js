@@ -2,6 +2,7 @@
 // comp(c, {pcs, bass, energy, pattern, bar, final}) returns note events.
 import * as T from "../theory.js";
 import { ev, chordNotes } from "./common.js";
+import { Comper } from "../comping.js";
 
 // Left-hand figures as [position, chord-tone index].
 const FLOWING = [
@@ -11,11 +12,24 @@ const FLOWING = [
 ];
 const NOCTURNE = [[2, 3, 4, 3, 2], [1, 3, 5, 4, 3], [3, 4, 5, 4, 2], [2, 4, 3, 5, 4]];
 
-function piano(c, { pcs, bass, energy }) {
+// The left hand breathes with the phrase: a full bar, then one that leaves off early,
+// a full bar again, and at the end a chord left ringing.
+function breathe(c, out, bar, length, level) {
+  if (bar % 2 === 0) return out;
+  const closing = bar % 4 === 3, cut = length === 12 ? (closing ? 4 : 8) : (closing ? 8 : 12);
+  const kept = out.filter(e => e.pos < cut);
+  if (closing)
+    c.voicing.slice(-3).forEach((n, i) => kept.push(ev(out[0].instrument, cut + i * 0.35, length - cut, n, c.velocity(level, 0.05))));
+  return kept;
+}
+
+function piano(c, { pcs, bass, energy, bar }) {
   const low = bass >= 36 ? bass : bass + 12;
-  const tones = [low, ...T.range(low + 3, low + 29).filter(n => pcs.slice(0, 4).includes(n % 12))];
+  // Leave room above the bass: close notes this low blur together.
+  const tones = [low, ...T.range(Math.max(low + 7, 47), low + 31).filter(n => pcs.slice(0, 4).includes(n % 12))];
   const { character } = c.movement;
-  let { figure } = c.movement;
+  // The figure changes from phrase to phrase within a movement.
+  let figure = c.movement.figure + Math.floor(bar / 4);
   const loud = 0.26 + 0.24 * energy;
   const out = [];
   const play = (pos, index, length, level = loud) =>
@@ -50,7 +64,7 @@ function piano(c, { pcs, bass, energy }) {
     }
   }
   if (energy > 0.72) out.push(ev("piano", 0, 8, low >= 40 ? low - 12 : low + 12, c.velocity(loud + 0.12)));
-  return out;
+  return breathe(c, out, bar, 16, loud - 0.04);
 }
 
 function strings(c, { pcs, bass, energy, pattern }) {
@@ -102,7 +116,7 @@ function musicbox(c, { pcs, bass, energy }) {
   return out;
 }
 
-function waltz(c, { bass, energy, pattern }) {
+function waltz(c, { bass, energy, pattern, bar }) {
   const low = bass >= 36 ? bass : bass + 12;
   const loud = 0.22 + 0.22 * energy;
   const out = [ev("upright", 0, 6, low, c.velocity(loud + 0.14, 0.06))];
@@ -114,18 +128,18 @@ function waltz(c, { bass, energy, pattern }) {
   }
   if (energy > 0.45 || pattern === 3)
     for (const n of c.voicing.slice(-2)) out.push(ev("strings", 0, 13, n, c.velocity(0.18 + 0.2 * energy, 0.04)));
-  return out;
+  return [...breathe(c, out.filter(e => e.instrument === "upright"), bar, 12, loud - 0.06), ...out.filter(e => e.instrument !== "upright")];
 }
 
-function elpiano(c, { pcs, bass, energy, pattern }) {
-  const out = [];
-  const roll = (pos, length, level) => c.voicing.forEach((n, i) => out.push(ev("epiano", pos + i * 0.2, length, n, c.velocity(level, 0.05))));
-  const again = [10, 8, 6, 11][pattern];
-  roll(0, again, 0.34);
-  roll(again, 16 - again, 0.24 + 0.1 * energy);
+function elpiano(c, { pcs, bass, energy, bar, final }) {
+  if (c.comper?.movement !== c.movementNumber) {
+    c.comper = new Comper(c.accompany, { instrument: "epiano", level: 0.32, textures: ["block", "rolled", "broken"] });
+    c.comper.movement = c.movementNumber;
+  }
+  const out = c.comper.bar(c, { pcs, energy, place: bar });
   const fifth = T.nearest(chordNotes([pcs[2]], 31, 52), bass + 7);
-  out.push(ev("bass", 0, 8, bass, c.velocity(0.55)));
-  if (energy > 0.3) out.push(ev("bass", pattern % 2 ? 10 : 8, 6, fifth, c.velocity(0.4)));
+  out.push(ev("bass", 0, final ? 16 : [8, 10, 6, 12][bar % 4], bass, c.velocity(0.55)));
+  if (energy > 0.3 && bar % 4 !== 3) out.push(ev("bass", bar % 2 ? 10 : 8, 6, fifth, c.velocity(0.4)));
   return out;
 }
 

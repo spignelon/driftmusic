@@ -66,8 +66,8 @@
 
 <div class="app" style:--hue={session.style.hue}>
   <header>
-    <a class="logo" href="/" aria-label="driftmusic">
-      <img src="/icon.svg" alt="" width="30" height="30" /> <span>driftmusic</span>
+    <a class="logo" href="/" aria-label="Drift Music">
+      <img src="/icon.svg" alt="" width="30" height="30" /> <span>Drift Music</span>
     </a>
     <nav aria-label="Panels">
       <button aria-pressed={live} onclick={() => ((live = !live), (open = false))}>

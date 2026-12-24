@@ -1,93 +1,100 @@
-# driftmusic
+# Drift Music
 
-Endless focus music, composed live in your browser from random numbers and
-musical rules. No AI model, no server, no account.
+**Endless music that composes itself in your browser, from mathematics and probability. No AI.**
 
-![driftmusic playing lofi beats](docs/screenshot.png)
+### [▶ Listen now at music.ujjawalsaini.com](https://music.ujjawalsaini.com)
 
-## What it does
+Press play and Drift Music starts writing: a chord, a rhythm, a melody, a player's touch, bar after
+bar, for as long as you listen. There are no songs inside. Only short recordings of single
+instrument notes are downloaded; your own device works out the music as you hear it.
 
-- **20 styles:** ambient, sleep, deep focus, music box, meditation, solo piano,
-  nocturne, sonata, waltz, electric piano, lofi, jazz trio, synthwave, chiptune,
-  strings, guitar, cello, chamber orchestra and Indian classical.
-- **Real instruments:** recorded pianos, strings, winds, sitar, tabla and more,
-  plus a few sounds computed from arithmetic.
-- **Change tune** fades out and brings in a new one. A slider does it for you
-  every 1 to 60 minutes.
-- **Live score:** watch the notes as they play, with the rules, formulas and
-  numbers that wrote each bar.
-- **Focus tools:** sleep timer and Pomodoro.
-- **Mixer:** a volume for each instrument, and optional rain, vinyl, waves, wind
-  and fire.
-- **Favourites and links:** save a tune, or send a link that composes the same one.
-- Works on phones and computers, installs to the home screen, and plays offline
-  any style you have already heard.
+![Drift Music playing solo piano](docs/screenshot.png)
 
-## Run it
+## The idea
+
+Music for long hours of work has two problems. Playlists loop until you notice them, and
+AI-generated music needs huge models trained on other people's recordings.
+
+Drift Music takes a third way. How people write, play and hear music has been measured for decades:
+which notes follow which, how far a pianist slows at the end of a phrase, how late a jazz soloist
+lands on the beat. This project turns those findings into small, readable rules, and lets seeded
+random numbers choose between the possibilities.
+
+- **No AI model** composes or plays anything. No training data, no server, no account.
+- **It does not loop.** In simulated 8-hour sessions, no four-bar passage or whole track came back.
+- **It is repeatable.** The same style, seed and intensity always write the same music, so you can share a tune as a link.
+- **It is light.** The composer is about 40 kB compressed and writes a bar in well under a millisecond.
+
+## How it makes music
+
+```mermaid
+flowchart LR
+  A[Random seed] --> B[Form and chords] --> C[Rhythm and melody] --> D[Accompaniment] --> E[Human touch] --> F[Real instruments]
+  G["1/f noise: slow drift of mood"] --> B
+  G --> C
+```
+
+| Step | The mathematics behind it |
+|---|---|
+| **Mood** | 1/f "pink" noise drifts energy, density and register: small changes often, big ones rarely |
+| **Form** | A grammar grows sections from phrases, and phrases from one-bar ideas. Themes return now and then |
+| **Chords** | Weighted probabilities choose the next chord (a Markov chain); voice leading joins them smoothly |
+| **Rhythm** | Euclid's algorithm spreads notes evenly; a syncopation score rejects rhythms too plain or too busy |
+| **Melody** | Each possible note gets a probability, and the likeliest wins, with a little chance added |
+| **Touch** | Phrases breathe in tempo and loudness. Each player sits slightly before or behind the beat |
+| **Sound** | Recorded instruments, retuned by 2<sup>n/12</sup>, in a computed room where the piano's strings ring along |
+
+The heart of it is the melody. A note *n* is likely when it is near the middle of the tune's range
+*c*, near the previous note *p*, and common in the key:
+
+$$P(n) \propto e^{-\frac{(n-c)^2}{2 \cdot 29}} \cdot e^{-\frac{(n-p)^2}{2 \cdot 7.2}} \cdot K(n)$$
+
+The numbers 29, 7.2 and *K* were measured by David Temperley on more than six thousand folk songs.
+
+### Watch it think
+
+Open **Live score** while a tune plays to see the notes arrive and read the actual rules, formulas
+and probabilities behind the bar you are hearing.
+
+![The Live score explaining a jazz tune](docs/live-score.png)
+
+## What you can play
+
+| | |
+|---|---|
+| **Calm** | Ambient, Sleep, Deep focus, Music box, Meditation |
+| **Piano** | Solo piano, Nocturne, Sonata, Piano journey, Waltz, Electric piano |
+| **Beats** | Lofi, Jazz trio, Synthwave, Chiptune |
+| **Strings and winds** | Strings and violin, Acoustic guitar, Cello, Chamber orchestra |
+| **World** | Indian classical, with real raga rules |
+
+You also get three intensities, automatic tune changes, a mixer for every instrument, rain, vinyl,
+waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites. It installs on phones and
+computers, and plays any style you have already heard offline.
+
+## The research behind it
+
+The rules come from published work on melody, swing, groove, piano performance and repetition.
+**[REFERENCES.md](REFERENCES.md)** lists every source, what was taken from it, where it is in the
+code, and how much of it was read.
+
+## Run it yourself
 
 Needs [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```sh
 npm install
-npm run dev        # http://localhost:5173
+npm run dev     # opens on http://localhost:5173
+npm test        # checks the composer
 ```
 
-```sh
-npm run build      # the finished site, in dist/
-npm test           # the composer
-npm run check      # types
-npx playwright install chromium firefox
-npm run test:browser
-npm run melody     # scores every style's tunes against random notes
-```
+`npm run build` makes a static site in `dist/` that any web host can serve. For Cloudflare Workers,
+run `npx wrangler login`, then `npm run deploy`.
 
-## Host it on Cloudflare Workers
-
-The site is static files only. On the free plan, requests for static files are
-free and unlimited.
-
-**From the dashboard:** Workers & Pages → Create → Import a repository → pick
-your fork. Build command `npm run build`, deploy command `npx wrangler deploy`.
-Every push to `main` then deploys.
-
-**From your computer:**
-
-```sh
-npx wrangler login
-npm run deploy
-```
-
-`npm run cf:preview` serves the built site locally the way Cloudflare will.
-Any other static host works too: publish the `dist/` folder at the root of a
-domain.
-
-## How the music is made
-
-| Layer | Method |
-|---|---|
-| Seed | Operating system randomness. Style, seed and intensity reproduce a tune |
-| Slow drift | 1/f noise moves energy, density, register and tempo over minutes |
-| Form | A tree grammar: section, phrases, one-bar motifs, returning only in altered form |
-| Harmony | Weighted chord-to-chord moves and voice leading |
-| Melody | A 1/f contour fitted to the scale and chord |
-| Raga | Fixed home note, each raga's own rising and falling notes, teentaal tabla |
-| Rhythm | Euclidean patterns, swing, small timing and loudness variation |
-
-## Layout
-
-| Folder | Contents |
-|---|---|
-| `src/engine/` | Composer, styles and Web Audio player. No framework code |
-| `src/lib/`, `src/components/` | The session logic and the interface (Svelte 5) |
-| `public/samples/` | The recordings (25 MB), generated by `tools/` |
-| `tools/` | Downloads the pinned recordings and prepares them |
-| `tests/` | Composer tests, melody report, browser tests |
+The composer is in [`src/engine/`](src/engine/), in plain JavaScript. The interface is Svelte.
+To add a style or an instrument, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-The code is licensed under the [GNU General Public License v3.0](LICENSE).
-
-The recordings are **not** covered by it and keep their own licences: CC BY 3.0
-for the grand and electric pianos, CC0 for the rest. See
-[public/CREDITS.md](public/CREDITS.md). If you reuse the pianos, keep the
-attribution.
+The code is under the [GNU GPL v3](LICENSE). The recordings keep their own licences: CC BY 3.0 for
+the grand and electric pianos, CC0 for the rest. See [public/CREDITS.md](public/CREDITS.md).

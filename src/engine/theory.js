@@ -14,7 +14,7 @@ export const MODES = {
   malkauns: [0, 3, 5, 8, 10],
   bhairavi: [0, 1, 3, 5, 7, 8, 10],
 };
-const MINOR = new Set(["dorian", "aeolian"]);
+export const MINOR = new Set(["dorian", "aeolian"]);
 export const KEY_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 
 // Weighted moves between scale degrees: degree -> [targets, weights].
@@ -44,6 +44,20 @@ export const moves = (mode, degree) => (MINOR.has(mode) ? MINOR_MOVES : MAJOR_MO
 export function nextDegree(rng, mode, degree) {
   const [targets, weights] = moves(mode, degree);
   return rng.weighted(targets, weights);
+}
+
+// The five nearest keys to a major and to a minor key, as [semitones up, family, weight]
+// (Temperley 2007, chapter 7). The weights are ours.
+const NEAR = {
+  major: [[7, "major", 4], [9, "minor", 3], [5, "major", 3], [4, "minor", 1], [0, "minor", 1]],
+  minor: [[3, "major", 5], [8, "major", 2], [5, "minor", 2], [7, "minor", 2], [0, "major", 1]],
+};
+export const family = mode => (MINOR.has(mode) ? "minor" : "major");
+export function nearKey(rng, root, mode, modes) {
+  const from = family(mode), options = NEAR[from].filter(([, to]) => modes.some(m => family(m) === to));
+  const [up, to] = rng.weighted(options, options.map(o => o[2]));
+  const same = modes.filter(m => family(m) === to);
+  return [(root + up) % 12, to === from && rng.random() < 0.7 ? mode : rng.choice(same)];
 }
 
 export const best = (list, score) => list.reduce((a, b) => (score(b) < score(a) ? b : a));

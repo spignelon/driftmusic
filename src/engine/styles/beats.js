@@ -2,6 +2,9 @@
 import * as T from "../theory.js";
 import * as G from "../grammar.js";
 import { BASS, ev, melodyOf, chordNotes, sections } from "./common.js";
+import { Comper } from "../comping.js";
+import { jazzFeel, machine, straight } from "../feel.js";
+import { lofi } from "./lofi.js";
 
 // Voice each chord of a progression, leading smoothly from one to the next.
 function voicings(c, chords, low = 52, high = 71, size = c.style.chordSize) {
@@ -28,81 +31,10 @@ function leadLine(c, motif, pcs, lead, { centre = 76, octave = 0, velocity = 0.5
     ({ ...ev(lead, e.pos, e.length, e.pitch + octave, velocity), lead: true }));
 }
 
-// ---------------------------------------------------------------------- lofi
-// Four-chord loops, kick placements and the arrangement of one track.
-const LOOPS = [[1, 4, 0, 5], [0, 5, 1, 4], [3, 2, 1, 0], [3, 4, 2, 5], [5, 1, 4, 0],
-  [3, 2, 5, 5], [0, 2, 3, 4], [5, 3, 0, 4], [1, 4, 2, 5], [3, 0, 1, 5]];
-const KICKS = [[0, 10], [0, 7, 10], [0, 3, 10], [0, 10, 11], [0, 8, 10], [0, 6, 9, 10]];
-const ARRANGEMENT = [["intro", 4], ["verse", 8], ["hook", 8], ["bridge", 8], ["break", 4], ["hook", 8], ["outro", 4]];
-
-function groove(c, kicks, snare, hats, energy, fill) {
-  const out = kicks.map(pos => ev("drums", pos, 2, "boom", pos === 0 ? 0.9 : 0.75));
-  for (const pos of [4, 12]) out.push(ev("drums", pos, 2, "snap", 0.75), ev("drums", pos, 2, snare, 0.6));
-  const step = Math.min(energy > 0.35 ? 2 : 4, hats);
-  for (let pos = 0; pos < 16; pos += step) out.push(ev("drums", pos, 2, "hat", c.velocity(pos % 4 ? 0.38 : 0.55, 0.08)));
-  if (fill && c.rng.random() < 0.6) out.push(ev("drums", 13, 1, "snare", 0.35), ev("drums", 15, 1, "snare", 0.35));
-  return out;
-}
-
-function* lofi(c) {
-  const rng = c.rng;
-  for (let number = 1; ; number++) {
-    c.root = (c.root + rng.choice([2, 3, 4, 5, 7, 9, 10])) % 12;
-    const tempo = rng.uniform(...c.style.tempo);
-    const loop = rng.choice(LOOPS), kicks = rng.choice(KICKS);
-    const keys = rng.choice(["epiano", "epiano", "piano"]);
-    const lead = rng.choice(["epiano", "piano", "glock"].filter(i => i !== keys));
-    const bridgeLoop = rng.choice(LOOPS.filter(l => l !== loop));
-    const [comping, otherComping] = pickTwo(c, [[0], [0, 10], [0, 7], [0, 6, 11], [0, 3, 10], [2, 8]]);
-    const [kicksVerse, kicksBridge] = [kicks, rng.choice(KICKS.filter(k => k !== kicks))];
-    const hats = rng.choice([2, 2, 4]), snare = rng.choice(["snare", "rim"]);
-    const motif = (low, high) => motifOf(c, low, high);
-    const hook = motif(0.3, 0.5), counter = motif(0.2, 0.4);
-    const main = voicings(c, loop), bridge = voicings(c, bridgeLoop);
-    c.lastMelody = null;
-    const identity = JSON.stringify([c.root, loop, bridgeLoop, Math.round(tempo), kicks, keys, lead, comping, hats, snare, hook]);
-    const bell = lead === "glock";
-    const play = (idea, pcs) => leadLine(c, idea, pcs, lead, { octave: bell ? 12 : 0, velocity: bell ? 0.34 : 0.55 });
-
-    for (const [section, length, closing] of sections(c, ARRANGEMENT)) {
-      if (section === "intro" && number === 1 && c.skipIntro) continue;
-      const away = section === "bridge" || section === "break";
-      const chords = away ? bridge : main;
-      for (let i = 0; i < length; i++) {
-        const energy = c.level("energy", 0.55 + c.energyBias, 0.25);
-        const { degree, pcs, voicing: chord } = chords[i % 4];
-        const events = [];
-        const pattern = away ? otherComping : comping;
-        pattern.forEach((pos, j) => chord.forEach((pitch, k) =>
-          events.push(ev(keys, pos + k * 0.18, (pattern[j + 1] ?? 16) - pos, pitch, c.velocity(0.42, 0.06)))));
-        if (section !== "intro" && section !== "outro") {
-          const bass = T.nearest(BASS.filter(n => n % 12 === pcs[0]), 38);
-          events.push(ev("sub", 0, 9, bass, 0.75), ev("sub", 10, 5, bass, 0.6));
-        }
-        if (["verse", "hook", "bridge"].includes(section))
-          events.push(...groove(c, away ? kicksBridge : kicksVerse, snare, hats, energy, i === length - 1));
-        // What the lead plays: the hook, a second tune over the bridge, or short fills.
-        let idea = null;
-        if (section === "hook" || (section === "outro" && i < 2)) idea = i % 2 ? G.answer(c.ideas, hook) : hook;
-        else if (section === "bridge") idea = i % 2 ? G.answer(c.ideas, counter) : counter;
-        else if (section === "break") idea = i % 2 ? null : G.vary(c.ideas, hook, G.GENTLE);
-        else if (section === "verse" && i % 4 === 3) idea = motif(0.2, 0.35);
-        if (idea) events.push(...play(idea, pcs));
-        const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
-          progression: chords.map(x => x.degree), at: i % 4,
-          track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
-      }
-    }
-  }
-}
-
 // ---------------------------------------------------------------------- jazz
 // Four-bar cells of common changes, as scale degrees.
 const CHANGES = [[1, 4, 0, 0], [1, 4, 0, 5], [2, 5, 1, 4], [0, 5, 1, 4], [3, 3, 2, 5], [1, 4, 2, 5], [3, 4, 0, 5],
   [5, 1, 4, 0], [3, 6, 2, 5], [0, 3, 1, 4]];
-// Where the piano puts its chords: [position, length].
-const COMPING = [[[0, 5], [6, 4]], [[2, 4], [10, 5]], [[6, 8]], [[0, 3], [10, 4]], [[4, 3], [14, 2]], [[2, 3], [8, 3], [14, 2]]];
 const JAZZ_FORM = [["intro", 4], ["head", 8], ["head", 8], ["solo", 8], ["solo", 8], ["head", 8], ["ending", 2]];
 
 function walk(c, pcs, nextPcs, previous) {
@@ -137,8 +69,11 @@ function* jazz(c) {
     const tempo = rng.uniform(...c.style.tempo) * (1 + 0.15 * c.energyBias);
     const [first, second] = pickTwo(c, CHANGES);
     const progression = voicings(c, [...first, ...second], 50, 67);
-    const comping = pickTwo(c, COMPING);
-    const head = [motifOf(c, 0.3, 0.55), motifOf(c, 0.25, 0.45), motifOf(c, 0.35, 0.55)];
+    const comper = new Comper(c.accompany, { instrument: "piano", low: 50, high: 67, level: 0.28, textures: ["block", "shell", "rolled"], quartal: true });
+    c.feel = c.without.has("feel") ? straight : jazzFeel(tempo);
+    // The clave shapes about three bars of melody in ten.
+    const idea = (low, high) => (!c.without.has("clave") && rng.random() < 0.3 ? G.claveMotif(c.ideas, c.line) : motifOf(c, low, high));
+    const head = [idea(0.3, 0.55), idea(0.25, 0.45), idea(0.35, 0.55)];
     const identity = JSON.stringify([c.root, c.mode, first, second, Math.round(tempo), head]);
     let place = 0;
     for (const [section, length, closing] of sections(c, JAZZ_FORM)) {
@@ -150,24 +85,25 @@ function* jazz(c) {
         const { degree, pcs, voicing } = ending ? voicings(c, [0], 50, 67)[0] : progression[i % 8];
         const next = ending || i === length - 1 ? progression[0] : progression[(i + 1) % 8];
         const events = [];
-        const pattern = ending ? [[0, 16]] : comping[rng.random() < 0.65 ? 0 : 1];
-        for (const [pos, hold] of pattern)
-          for (const pitch of voicing) events.push(ev("piano", pos, hold, pitch, c.velocity(0.24 + 0.12 * energy, 0.05)));
         const line = walk(c, pcs, next.pcs, bassNote);
         bassNote = line[3];
         if (ending) events.push(ev("bass", 0, 12, line[0], 0.7));
         else line.forEach((pitch, beat) => events.push(ev("bass", beat * 4, 4, pitch, c.velocity(beat % 2 ? 0.48 : 0.62, 0.05))));
         if (section !== "intro" && !ending) events.push(...brushwork(c, energy, i === length - 1));
-        let idea = null;
-        if (section === "head") idea = [head[0], G.answer(c.ideas, head[0]), head[1], G.answer(c.ideas, head[2])][i % 4];
+        let phrase = null;
+        if (section === "head") phrase = [head[0], G.answer(c.ideas, head[0]), head[1], G.answer(c.ideas, head[2])][i % 4];
         else if (section === "solo" && (i % 4 !== 3 || rng.random() < 0.3)) // new ideas, with room to breathe
-          idea = i % 2 ? G.answer(c.ideas, motifOf(c, 0.45, 0.6 + 0.2 * energy)) : G.vary(c.ideas, head[i % 3], G.TRANSFORMS);
-        if (idea) events.push(...leadLine(c, idea, pcs, "piano", { centre: 74, velocity: c.velocity(0.5 + 0.15 * energy),
-          resolve: i % 4 === 3 || (section === "head" && i % 2 === 1) }));
+          phrase = i % 2 ? G.answer(c.ideas, idea(0.45, 0.6 + 0.2 * energy)) : G.vary(c.ideas, head[i % 3], G.TRANSFORMS);
+        const tune = phrase ? leadLine(c, phrase, pcs, "piano", { centre: 74, velocity: c.velocity(0.5 + 0.15 * energy),
+          resolve: i % 4 === 3 || (section === "head" && i % 2 === 1) }) : [];
+        // The piano answers the tune: busy where it rests, spare where it is busy.
+        if (ending) events.push(...voicing.map(pitch => ev("piano", 0, 16, pitch, c.velocity(0.3, 0.04))));
+        else events.push(...comper.bar(c, { pcs, next: next.pcs, tune, energy, place }));
+        events.push(...tune);
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
-          track: number, identity, section, place: place++,
+          track: number, identity, section, place: place++, texture: ending ? undefined : comper.texture,
           progression: ending ? [0] : progression.map(x => x.degree), at: ending ? 0 : i % 8, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(c.express(events, i % 8, pcs, next.pcs, 74), info, 60 / tempo / 4, { clock: 0.005 });
       }
     }
   }
@@ -185,6 +121,7 @@ const CHIP_FORM = [["A", 8], ["A", 8], ["B", 8], ["A", 8], ["C", 8], ["A", 8]];
 
 function* synthwave(c) {
   const rng = c.rng;
+  c.feel = machine;
   for (let number = 1; ; number++) {
     newKey(c);
     if (rng.random() < 0.4) c.mode = rng.choice(c.style.modes);
@@ -219,7 +156,7 @@ function* synthwave(c) {
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
           progression: (section === "chorus" ? chorus : verse).map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(events, info, 60 / tempo / 4, { clock: 0 });
       }
     }
   }
@@ -227,6 +164,7 @@ function* synthwave(c) {
 
 function* chiptune(c) {
   const rng = c.rng;
+  c.feel = machine;
   for (let number = 1; ; number++) {
     newKey(c);
     if (rng.random() < 0.4) c.mode = rng.choice(c.style.modes);
@@ -263,7 +201,7 @@ function* chiptune(c) {
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
           progression: chords.map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(events, info, 60 / tempo / 4, { clock: 0 });
       }
     }
   }

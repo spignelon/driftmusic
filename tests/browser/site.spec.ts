@@ -37,6 +37,7 @@ test("play, change tune with a fade, stop", async ({ page }) => {
   await play(page);
   await playing(page);
   const first = await tune(page);
+  await page.waitForTimeout(1000); // let the first tune begin
   await page.getByRole("button", { name: "Change tune" }).click();
   await expect(page.getByRole("status")).toContainText("Fading");
   expect(await tune(page)).toBe(first); // the old tune is still the one heard
@@ -63,7 +64,7 @@ test("the slider changes the tune by itself", async ({ page, browserName, isMobi
 
 test("mixer, timers, favourites, theme and keyboard", async ({ page, isMobile }) => {
   await page.goto("/");
-  await play(page);
+  await page.locator('[data-style="lofi"]').click(); // a style with drums to mix
   await playing(page);
   await panel(page, "Mixer");
   await page.getByLabel(/^Drums/).fill("0.4");
@@ -91,6 +92,18 @@ test("mixer, timers, favourites, theme and keyboard", async ({ page, isMobile })
   await expect(page.getByRole("button", { name: /Lofi beats 1/ }).first()).toBeVisible();
   await panel(page, "Mixer");
   await expect(page.getByLabel(/^Drums/)).toHaveValue("0.4");
+});
+
+test("opens on solo piano, also for visitors who had the old default saved", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".dock .now strong")).toHaveText("Solo piano");
+  await page.evaluate(() => localStorage.setItem("driftmusic:v1", JSON.stringify({ style: "lofi" })));
+  await page.reload();
+  await expect(page.locator(".dock .now strong")).toHaveText("Solo piano");
+  // Chosen since then, lofi stays.
+  await page.evaluate(() => localStorage.setItem("driftmusic:v1", JSON.stringify({ version: 2, style: "lofi" })));
+  await page.reload();
+  await expect(page.locator(".dock .now strong")).toHaveText("Lofi beats");
 });
 
 test("a shared link opens the same tune and waits for Play", async ({ page }) => {
