@@ -24,7 +24,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // The app itself is stored at once; recordings are stored as they are first played.
+        // The app itself is stored at once; recordings are stored as they are first played,
+        // or all together by src/lib/offline.svelte.ts, in the same cache.
         globPatterns: ["**/*.{js,css,html,svg,woff2}", "samples/manifest.json", "icons/*.png"],
         globIgnores: ["**/*-{cyrillic,greek,vietnamese}*.woff2", "icons/share.png"],
         runtimeCaching: [

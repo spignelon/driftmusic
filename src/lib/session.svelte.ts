@@ -5,8 +5,10 @@ import { newSeed } from "../engine/random.js";
 import { BY_ID, CHANGE_MINUTES } from "./catalog";
 import { load, save, type Tune } from "./storage";
 import { fromHash, toHash } from "./share";
+import { Keeper } from "./keeper";
 
 const SLEEP_FADE = 60;
+const NOT_SAVED = "You are offline and this style is not saved yet. Online, use Settings, Download for offline.";
 
 export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
 // For the live view: also how long it lasts and how the recording was bent to make it.
@@ -14,7 +16,7 @@ export interface NoteRolled extends NoteSeen { duration: number; from?: number; 
 
 interface Audio_ {
   ctx: AudioContext;
-  element: HTMLAudioElement;
+  keeper: Keeper;
   music: GainNode;
   sleep: GainNode;
   rest: GainNode;
@@ -25,7 +27,8 @@ interface Audio_ {
 
 export class Session {
   settings = $state(load());
-  playing = $state(false);
+  playing = $state(false); // also while paused
+  paused = $state(false);
   loading = $state("");
   notice = $state("");
   info = $state<any>({});
@@ -50,9 +53,11 @@ export class Session {
   #sleepEnd = 0;
   #sleepFading = false;
   #phaseEnd = 0;
+  #pausedAt = 0;
 
   get style() { return BY_ID[this.settings.style] ?? BY_ID.piano; }
   get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] ?? 0; }
+  get sounding() { return this.playing && !this.paused; }
   get time() { return this.#audio?.ctx.currentTime ?? 0; }
 
   constructor() {
@@ -73,10 +78,44 @@ export class Session {
   }
 
   // ------------------------------------------------------------------ playback
-  toggle() { if (this.playing) this.stop(); else this.start(); }
+  toggle() {
+    if (this.sounding) return this.stop();
+    if (this.paused && this.queued === null) return this.resume();
+    if (this.paused) this.stop(); // a shared tune was opened meanwhile
+    this.start();
+  }
+
+  // Pausing comes from the lock screen, the headphones or a phone call. The clock of the
+  // audio stands still meanwhile, so the same tune carries on where it was.
+  pause() {
+    const audio = this.#audio;
+    if (!audio || this.paused) return;
+    this.paused = true;
+    this.#pausedAt = Date.now();
+    audio.keeper.pause();
+    audio.volume.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.03);
+    setTimeout(() => { if (this.paused && this.#audio === audio) audio.ctx.suspend(); }, 150);
+    this.save();
+    this.#media();
+  }
+
+  resume() {
+    const audio = this.#audio;
+    if (!audio || !this.paused) return;
+    this.paused = false;
+    const away = Date.now() - this.#pausedAt; // the timers waited too
+    this.#sleepEnd += away;
+    this.#phaseEnd += away;
+    this.#lastTick = Date.now();
+    audio.keeper.play();
+    audio.ctx.resume();
+    audio.volume.gain.setTargetAtTime(this.settings.volume, audio.ctx.currentTime, 0.05);
+    this.tick();
+    this.#media();
+  }
 
   async start() {
-    if (this.playing) return;
+    if (this.playing) return this.resume();
     const mine = ++this.#generation;
     const seed = this.queued ?? newSeed();
     this.queued = null;
@@ -98,7 +137,7 @@ export class Session {
     } catch (error) {
       if (mine !== this.#generation) return;
       this.stop();
-      this.notice = `Could not play: ${(error as Error).message}. Check your connection and press Play again.`;
+      this.notice = navigator.onLine ? `Could not play: ${(error as Error).message}. Check your connection and press Play again.` : NOT_SAVED;
     }
   }
 
@@ -109,8 +148,7 @@ export class Session {
     if (audio) {
       audio.volume.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05);
       setTimeout(() => {
-        audio.element.pause();
-        audio.element.srcObject = null;
+        audio.keeper.close();
         audio.ctx.close();
       }, 250);
     }
@@ -121,6 +159,7 @@ export class Session {
     this.roll = [];
     this.#heardPlayer = null;
     this.playing = false;
+    this.paused = false;
     this.loading = "";
     this.info = {};
     this.now = null;
@@ -134,14 +173,8 @@ export class Session {
 
   #open(): Audio_ {
     const ctx = new AudioContext({ latencyHint: "playback" });
-    const element = new window.Audio();
-    let out: AudioNode = ctx.destination;
-    if (this.settings.background) { // through a media element, which phones keep alive longer
-      const stream = ctx.createMediaStreamDestination();
-      element.srcObject = stream.stream;
-      element.play().catch(() => {});
-      out = stream;
-    }
+    const keeper = new Keeper(() => this.pause(), () => this.resume());
+    keeper.play();
     const gain = (value: number) => {
       const node = ctx.createGain();
       node.gain.value = value;
@@ -151,8 +184,8 @@ export class Session {
     const limiter = ctx.createDynamicsCompressor();
     Object.entries({ threshold: -5, knee: 4, ratio: 12, attack: 0.003, release: 0.25 })
       .forEach(([key, value]) => ((limiter as any)[key].value = value));
-    music.connect(sleep).connect(rest).connect(limiter).connect(volume).connect(out);
-    return { ctx, element, music, sleep, rest, volume, ambience: new Ambience(ctx, music) };
+    music.connect(sleep).connect(rest).connect(limiter).connect(volume).connect(ctx.destination);
+    return { ctx, keeper, music, sleep, rest, volume, ambience: new Ambience(ctx, music) };
   }
 
   async #load(audio: Audio_, style: string, mine: number) {
@@ -218,6 +251,7 @@ export class Session {
 
   changeTune() {
     if (!this.playing) return void this.start();
+    this.resume();
     if (!this.#players.length) return; // still loading
     this.#switch(newSeed());
   }
@@ -231,6 +265,7 @@ export class Session {
     this.notice = "";
     this.save();
     if (!this.playing) return this.start();
+    this.resume();
     if (same && this.#audio?.loaded?.style === id) return;
     await this.#moveTo(id, newSeed(), previous);
   }
@@ -252,7 +287,7 @@ export class Session {
     } catch (error) {
       if (mine !== this.#generation) return;
       this.settings.style = previous;
-      this.notice = `Could not load that style: ${(error as Error).message}`;
+      this.notice = navigator.onLine ? `Could not load that style: ${(error as Error).message}` : NOT_SAVED;
     }
   }
 
@@ -265,6 +300,7 @@ export class Session {
       this.queued = tune.seed;
       return this.start();
     }
+    this.resume();
     await this.#moveTo(tune.style, tune.seed, previous);
   }
 
@@ -278,7 +314,7 @@ export class Session {
   setVolume(value: number) {
     this.settings.volume = Math.max(0, Math.min(1, value));
     const audio = this.#audio;
-    if (audio) audio.volume.gain.setTargetAtTime(this.settings.volume, audio.ctx.currentTime, 0.03);
+    if (audio && !this.paused) audio.volume.gain.setTargetAtTime(this.settings.volume, audio.ctx.currentTime, 0.03);
     this.save();
   }
 
@@ -300,16 +336,6 @@ export class Session {
     this.settings.ambience[name] = value;
     this.#audio?.ambience.set(name, value);
     this.save();
-  }
-
-  setBackground(value: boolean) {
-    this.settings.background = value;
-    this.save();
-    if (!this.playing) return;
-    const seed = this.now?.seed;
-    this.stop();
-    this.queued = seed ?? null;
-    this.start();
   }
 
   setTheme(theme: "dark" | "light") {
@@ -341,7 +367,7 @@ export class Session {
   // ------------------------------------------------------------------- the beat
   tick() {
     const audio = this.#audio;
-    if (!audio || !this.#players.length) return;
+    if (!audio || !this.#players.length || this.paused) return;
     // Hidden pages get slow timers, so queue much further ahead then.
     const ahead = document.hidden ? 30 : 4, now = audio.ctx.currentTime;
     if (now + ahead >= this.#changeAt) {
@@ -384,16 +410,18 @@ export class Session {
     const tune: Tune = { style: player.style, seed: player.seed, energy: this.settings.energy, name: "", at: Date.now() };
     this.settings.recent = [tune, ...this.settings.recent.filter(t => t.seed !== tune.seed)].slice(0, 30);
     this.save();
-    this.#media();
+    this.#media(BY_ID[player.style].title);
   }
 
-  #media() {
+  // What the phone's own media controls show.
+  #media(title?: string) {
     if (!("mediaSession" in navigator)) return;
-    navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
-    if (this.playing) navigator.mediaSession.metadata = new MediaMetadata({
-      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "Drift Music",
-      artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
-    });
+    navigator.mediaSession.playbackState = !this.playing ? "none" : this.paused ? "paused" : "playing";
+    if (!title) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title, artist: "Drift Music",
+      artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
+    // Endless, so no progress bar.
+    try { navigator.mediaSession.setPositionState({ duration: Infinity }); } catch { /* not offered here */ }
   }
 
   // -------------------------------------------------------------- focus tools
@@ -427,7 +455,7 @@ export class Session {
   }
 
   async setSleep(minutes: number) {
-    if (minutes && !this.playing) await this.start();
+    if (minutes) await this.start();
     const audio = this.#audio;
     if (!audio) return;
     audio.sleep.gain.cancelScheduledValues(audio.ctx.currentTime);
@@ -438,7 +466,7 @@ export class Session {
   }
 
   async startPomodoro() {
-    if (!this.playing) await this.start();
+    await this.start();
     if (!this.#audio) return;
     this.#phase("work", false);
   }
