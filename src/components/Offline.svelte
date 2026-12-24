@@ -11,6 +11,7 @@
   <h3 class="heading">Offline</h3>
   {#if done}
     <p role="status">✓ Every style is saved and plays without internet.</p>
+    {#if offline.wanted}<p class="muted">When an update brings new sounds, they are saved too, the next time you open the app online.</p>{/if}
     {#if !offline.kept}
       <p class="muted">Your browser may clear it if the device runs low on space. Installing the site as an app from the browser's menu makes that less likely.</p>
     {/if}
@@ -19,8 +20,10 @@
     <progress max="100" value={percent} aria-label="Download for offline"></progress>
     <button onclick={cancelDownload}>Stop download</button>
   {:else}
-    <p class="muted">Save every style on this device, for flights, trains and anywhere without internet.</p>
-    <button class="primary" onclick={download}>Download for offline (about {left} MB)</button>
+    <p class="muted">{offline.wanted && offline.saved
+      ? "Some sounds are still missing. They will be saved when you are online, or press the button."
+      : "Save every style on this device, for flights, trains and anywhere without internet."}</p>
+    <button class="primary" onclick={() => download()}>Download for offline (about {left} MB)</button>
     {#if offline.error}<p role="alert">{offline.error}</p>{/if}
   {/if}
 {/if}

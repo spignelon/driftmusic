@@ -80,7 +80,8 @@ and probabilities behind the bar you are hearing.
 You also get three intensities, automatic tune changes, a mixer for every instrument, rain, vinyl,
 waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites. It installs on phones and
 computers, keeps playing with the screen off, and works without internet: **Settings → Download for
-offline** saves every style (about 25 MB).
+offline** saves every style (about 25 MB), and later adds
+new sounds by itself.
 
 ## The research behind it
 
