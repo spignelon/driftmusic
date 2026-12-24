@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "Drift Music",
         short_name: "Drift Music",
-        description: "Endless focus music composed in your browser from mathematics.",
+        description: "Original music, composed live by your device's randomness and maths.",
         display: "standalone",
         background_color: "#0a0b10",
         theme_color: "#0a0b10",
