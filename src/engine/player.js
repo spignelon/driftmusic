@@ -32,6 +32,9 @@ const KITS = {
 const DRUM_PAN = { hat: 0.3, hat_open: 0.3, rim: -0.1, ride: 0.3, chick: -0.25 };
 const DUCK = 0.4;
 const SOFTENED = new Set(["piano", "epiano", "guitar"]);
+// Struck strings were recorded at two or three strengths. In between, the treble is tilted:
+// in our recordings it grows about 14 dB from the softest touch to the hardest.
+const STRUCK = new Set(["piano", "upright"]), TILT = 14, TREBLE = 2500;
 
 // Transitions. Ramps are exponential, so they sound even to the ear.
 export const FADE = 8; // seconds down, and again up, when a tune changes by itself
@@ -95,15 +98,48 @@ export async function loadBanks(ctx, styleName, progress) {
 }
 
 // ------------------------------------------------------------------- effects
-const impulses = new WeakMap(); // ctx -> {seconds: buffer}, so a new tune starts quickly
-function impulse(ctx, seconds) {
+const impulses = new WeakMap(); // ctx -> {kind: buffer}, so a new tune starts quickly
+function impulse(ctx, seconds, strings = 0) {
   if (!impulses.has(ctx)) impulses.set(ctx, {});
-  return (impulses.get(ctx)[seconds] ??= makeImpulse(ctx, seconds));
+  return (impulses.get(ctx)[`${seconds} ${strings}`] ??= makeImpulse(ctx, seconds, strings));
 }
 
-function makeImpulse(ctx, seconds) {
+// With the pedal down, every string of a piano rings along through the bridge. Bank and
+// others (2003) model that as one shared filter with many resonances; this is such a
+// filter: the first partials of the strings, slightly stretched, dying away. It is added to
+// the room's filter, so it costs nothing extra to run.
+function sympathetic(rate) {
+  const length = Math.round(2.2 * rate), rng = stream(11, "strings");
+  const sides = [new Float32Array(length), new Float32Array(length)];
+  for (let key = 28; key <= 92; key++) {
+    const fundamental = 440 * 2 ** ((key - 69) / 12), stiffness = 2e-4 * 2 ** ((key - 60) / 10);
+    for (let n = 1; n <= 3; n++) {
+      const frequency = n * fundamental * Math.sqrt(1 + stiffness * n * n);
+      if (frequency > 4000) break;
+      // A decaying sine by recurrence, which needs no sine per sample.
+      const data = sides[(key + n) % 2], angle = (2 * Math.PI * frequency) / rate;
+      const decay = Math.exp(-6.9 / (rate * 2.2 * 2 ** (-(key - 40) / 26) / n ** 0.5));
+      const turn = 2 * decay * Math.cos(angle), shrink = decay * decay, level = 1 / n, phase = rng.uniform(0, 2 * Math.PI);
+      let last = level * Math.sin(phase - angle) / decay, now = level * Math.sin(phase);
+      for (let i = 0; i < length && Math.abs(now) + Math.abs(last) > 1e-5; i++) {
+        data[i] += now;
+        [last, now] = [now, turn * now - shrink * last];
+      }
+    }
+  }
+  for (const data of sides) {
+    let energy = 0;
+    // The strings need a moment to take up the sound, so the attack is left alone.
+    for (let i = 0; i < length; i++) energy += (data[i] *= 1 - Math.exp(-i / (0.04 * rate))) ** 2;
+    for (let i = 0; i < length; i++) data[i] /= Math.sqrt(energy);
+  }
+  return sides;
+}
+
+function makeImpulse(ctx, seconds, strings) {
   const length = Math.round(seconds * ctx.sampleRate), skip = Math.round(0.012 * ctx.sampleRate);
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
+  const ringing = strings ? sympathetic(ctx.sampleRate) : null;
+  const buffer = ctx.createBuffer(2, Math.max(length, ringing?.[0].length ?? 0), ctx.sampleRate);
   const rng = stream(7, "room");
   for (let channel = 0; channel < 2; channel++) {
     const data = buffer.getChannelData(channel);
@@ -115,6 +151,7 @@ function makeImpulse(ctx, seconds) {
       energy += data[i] ** 2;
     }
     for (let i = skip; i < length; i++) data[i] /= Math.sqrt(energy);
+    ringing?.[channel].forEach((x, i) => (data[i] += strings * x));
   }
   return buffer;
 }
@@ -132,14 +169,14 @@ export const chain = (...nodes) => nodes.reduce((a, b) => (a.connect(b), b));
 // -------------------------------------------------------------------- player
 // Plays one tune. To change tunes, fade this player out and start another.
 export class Player {
-  constructor(ctx, banks, styleName, seed, { energy = 0, hold = false, levels = {}, startAt, fadeIn = 1,
+  constructor(ctx, banks, styleName, seed, { energy = 0, hold = false, levels = {}, startAt, fadeIn = 1, resonance = true, without = [],
     destination = ctx.destination, onNote } = {}) {
     const style = STYLES[styleName], fx = style.fx;
     this.ctx = ctx;
     this.banks = banks;
     this.seed = seed;
     this.onNote = onNote;
-    this.composer = new Composer(styleName, seed, energy);
+    this.composer = new Composer(styleName, seed, energy, without);
     this.composer.hold = hold;
     this.bars = this.composer.bars();
     this.scheduled = 0;
@@ -152,12 +189,13 @@ export class Player {
     const mix = node(ctx, "Gain");
     this.soft = fx.soft; // darken keyboard notes played gently
     this.duck = fx.duck ?? DUCK;
+    this.pedal = resonance ? (fx.strings ?? 0) / fx.mix : 0; // how strongly the piano's strings ring along
     // Music and drums have separate paths so the music can dip under the kick.
     this.ducks = [];
     const path = ducked => {
       const dry = node(ctx, "Gain"), send = node(ctx, "Gain");
       const room = node(ctx, "Convolver", { normalize: false });
-      room.buffer = impulse(ctx, fx.reverb);
+      room.buffer = impulse(ctx, fx.reverb, this.pedal);
       const wetLevel = node(ctx, "Gain", { gain: fx.mix });
       if (ducked) {
         const a = node(ctx, "Gain"), b = node(ctx, "Gain");
@@ -343,6 +381,9 @@ export class Player {
     let head = source;
     if (this.soft && SOFTENED.has(note.instrument)) // brighter only when played harder
       head = chain(source, node(ctx, "BiquadFilter", { type: "lowpass", frequency: 700 + 5000 * note.velocity ** 2, Q: -3 }));
+    else if (this.pedal && STRUCK.has(note.instrument)) // fill the gaps between the recorded strengths
+      head = chain(source, node(ctx, "BiquadFilter", { type: "highshelf", frequency: TREBLE,
+        gain: Math.max(-6, Math.min(3, TILT * (note.velocity - sample.layer))) }));
     chain(head, envelope, this.channels[note.instrument](note.pitch));
     source.onended = () => envelope.disconnect();
     source.start(when, sample.offset);

@@ -21,7 +21,7 @@ function melody(name, random) {
       for (const [pos, pitch] of bar.info.melody ?? []) {
         let p = pitch;
         if (random) p = rng.choice(scaleNotes(root, mode, pitch - 9, pitch + 9));
-        notes.push({ piece: bar.info.piece, bar: i, pos, pitch: p, time: bar.start + pos * step, beat: step * (style.kind === "raga" ? 2 : 4), chord, root, mode });
+        notes.push({ piece: bar.info.piece ?? bar.info.lead, bar: i, pos, pitch: p, time: bar.start + pos * step, beat: step * (style.kind === "raga" ? 2 : 4), chord, root, mode });
       }
     }
     tunes.push(notes);

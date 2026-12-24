@@ -25,7 +25,8 @@ function breathe(c, out, bar, length, level) {
 
 function piano(c, { pcs, bass, energy, bar }) {
   const low = bass >= 36 ? bass : bass + 12;
-  const tones = [low, ...T.range(low + 3, low + 29).filter(n => pcs.slice(0, 4).includes(n % 12))];
+  // Leave room above the bass: close notes this low blur together.
+  const tones = [low, ...T.range(Math.max(low + 7, 47), low + 31).filter(n => pcs.slice(0, 4).includes(n % 12))];
   const { character } = c.movement;
   // The figure changes from phrase to phrase within a movement.
   let figure = c.movement.figure + Math.floor(bar / 4);

@@ -1,30 +1,69 @@
-# What the composer is based on
+# From research to rules
 
-Published work that shaped the rules, how much of each was read, and where it is used. Numbers not given by a
-source were chosen by hand and tuned by measurement and listening.
+Which finding each rule comes from, and where it lives in the code. Full citations are in
+[REFERENCES.md](../REFERENCES.md). "Our choice" marks numbers that no source gave.
 
-| Source | Finding used | Read | Where |
-|---|---|---|---|
-| D. Temperley, [A Probabilistic Model of Melody Perception](https://archives.ismir.net/ismir2006/paper/000030.pdf), ISMIR 2006 | A melody note is likely when it is near the centre of the range, near the last note and stable in the key; the three probabilities multiply. Over half of intervals are two semitones or less. The paper read gives no variances, so ours (29 and 7.2) are our own setting | Full | `melody.js` |
-| J. D. Fernández and F. Vico, [AI Methods in Algorithmic Composition](https://arxiv.org/abs/1402.0585), JAIR 2013 | Low-order Markov chains wander; high-order ones copy their source; grammars suit hierarchy; 1/f noise sounds more musical than other randomness | Parts | `grammar.js`, `random.js` |
-| K. Bhandari and S. Colton, [review of motifs and structure](https://arxiv.org/html/2403.07995v1), 2024 | Endless repetition and constant variation are both monotonous | Most | Hooks that return varied, `styles/lofi.js` |
-| M. Witek et al., [Syncopation, Body-Movement and Pleasure in Groove Music](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094446), PLOS ONE 2014 | Medium syncopation is liked best | Main text; the index weights used here are Longuet-Higgins and Lee's | `comping.js` |
-| D. Abrams, [Rhythmic Complexity in Jazz](https://dougabramsmusic.com/) (dissertation) | Real accompaniment sits between a fixed repeating rhythm and a random one in how it follows the soloist | Comping section | `comping.js` |
-| T.-P. Chen et al., [Chord Jazzification](https://program.ismir2020.net/static/final_papers/90.pdf), ISMIR 2020 | Players add sevenths and ninths, leave out fifths and roots, and re-space chords | Parts | Chord voicings, `comping.js` |
-| X. Riley and S. Dixon, [FiloBass](https://arxiv.org/abs/2311.02023), ISMIR 2023 | Bass lines play the root on about two thirds of chord changes, with fills and approach notes | Relevant section | `bassBar` in `comping.js` |
-| C. Nelias et al., [Downbeat delays are a key component of swing](https://www.nature.com/articles/s42005-022-00995-z), 2022 | Soloists delay on-beat notes by about 9% of a beat while off-beats stay with the band | Introduction, results, discussion | Timing in `composer.js` |
-| KTH, [music performance rules](https://www.speech.kth.se/music/performance/) | Phrases speed up then slow down, with matching loudness | Web pages | `ARCH` in `composer.js` |
-| V. Cheung et al., [Uncertainty and Surprise Jointly Predict Musical Pleasure](https://pubmed.ncbi.nlm.nih.gov/31708393/), 2019 | A surprise pleases most in a predictable setting | Abstract | Borrowed chords, `styles/lofi.js` |
-| A. S. Neal, [Lo-fi Today](https://doi.org/10.1017/s1355771822000188), Organised Sound 2022 | Muffled keys, dry drums and bass, structure by adding and removing layers | Part | `styles/lofi.js` |
+## Melody (`src/engine/melody.js`)
 
-## Looked for but not read
+| Finding | Source | Rule |
+|---|---|---|
+| A melody note is likely when it is near the centre of the range, near the last note, and common in the key; the three multiply | Temperley 2008; 2007, ch. 4 | `pickNote`, with the published variances 29.0 and 7.2 |
+| How often each scale degree occurs in 6,217 European folk songs | Temperley 2007, fig. 4.7 | `PROFILE`. Dorian uses the minor values; lydian and mixolydian the major ones (our choice) |
+| Small steps tend to carry on in the same direction | Temperley 2008, discussion | Bonus of 0.5 (our choice) |
+| 1/f noise sounds more musical than white or brown noise | Voss and Clarke 1978 | The outline of each motif, `random.js` |
 
-The drum "feel" values are our own, since the timing theses could not be opened.
+## Form and harmony (`composer.js`, `theory.js`)
 
-- A. Friberg and A. Sundström, Swing Ratios and Ensemble Timing in Jazz Performance, 2002, [doi](https://doi.org/10.1525/mp.2002.19.3.333) (only a web summary read)
-- A. Friberg, R. Bresin and J. Sundberg, Overview of the KTH rule system, 2006, [doi](https://doi.org/10.2478/v10053-008-0052-x)
-- B. Bank, F. Avanzini and G. Borin, Physically Informed Signal Processing Methods for Piano Sound Synthesis, 2003, [doi](https://doi.org/10.1155/S1110865703304093)
-- Cerny, Groove Science: the "Dilla Feel", [doi](https://doi.org/10.14418/wes01.1.1568)
-- T. Kinnunen, thesis on J Dilla's microrhythm (Finnish, Theseus)
-- R. Dias, C. Guedes and T. Marques, A computer-mediated interface for jazz piano comping, 2014
-- D. Odekerken, A. Volk and H. V. Koops, Rhythmic Patterns in Ragtime and Jazz, 2017
+| Finding | Source | Rule |
+|---|---|---|
+| Adding repeats to unfamiliar pieces made listeners rate them as more enjoyable, more interesting and more likely to be by a person; too much exposure lowers liking again | Margulis 2013 | A movement's theme returns in about one section in five, never within two sections, newly accompanied |
+| Markov chains of low order wander; grammars suit hierarchy | Fernández and Vico 2013 | `grammar.js` plans whole sections |
+| V7–I is a clearer ending than V–I in major; ii and IV lead to it well | Temperley 2007, ch. 7 | About 60% of sections close with ii or IV, V7, I |
+| The five nearest keys to a major and to a minor key | Temperley 2007, ch. 7 | `nearKey` |
+| A surprise pleases most when the setting is predictable | Cheung et al. 2019 (abstract) | A borrowed chord in a settled lofi loop |
+
+## Expression (`expression.js`)
+
+The KTH overview describes its rules in words, so the amounts are our choice.
+
+| Finding | Source | Rule |
+|---|---|---|
+| Phrases speed up and grow, then slow down and fade, at several levels at once | Friberg, Bresin and Sundberg 2006 | `tempoAt`, `shape` over 4 and 8 bars |
+| A final slowing-down follows the way a runner stops | same | `tempoAt` at the end of a movement |
+| Higher notes, notes far from the chord on the circle of fifths, and chords far from the key are stressed | same | `shape`, `charge` |
+| A tiny break after a melodic fragment and between repeated notes | same | `punctuate` |
+| Timing noise has a slow 1/f part and a small random part | same | `timedBar` in `composer.js` |
+| Changing the tempo of single notes sounds wrong once there is an accompaniment | same | Duration contrast was left out; tempo changes apply to all parts together |
+| Music with much syncopation keeps strict time; steady left-hand patterns leave room for rubato | Temperley 2007, ch. 10 | Tempo amount per style: most in Nocturne, none in lofi and jazz |
+
+## Timing (`feel.js`)
+
+| Finding | Source | Rule |
+|---|---|---|
+| Jazz drummers' swing ratio falls with tempo from about 3:1 to nearly 1:1; soloists stay under 2:1, land late on the beat and meet the drummer on the off-beat | Friberg and Sundström 2002, figs. 1, 5, 6, 7 | `jazzFeel`. Lines were fitted to points read from the figures |
+| Downbeat delays are a key part of swing | Nelias et al. 2022 | Same |
+| J Dilla: early snare, late off-beat kicks, late bass, dragged sixteenths | Kinnunen 2026, figs. 4, 8, 9, 10 | `lofiFeel`. Positions measured from figures 9 and 10. The text and figure 9 disagree on which sixteenth is latest; the figure is followed |
+| These offsets are deliberate, repeat exactly, and differ from song to song | Cerny 2019 | Drawn once per track |
+| A pianist's melody runs about 20 ms ahead | Friberg, Bresin and Sundberg 2006 | `LEAD` |
+| Waltz beats are short, long, in between | Bengtsson and Gabrielsson, cited in the KTH overview | `waltzFeel` (amounts our choice) |
+
+## Accompaniment (`comping.js`)
+
+| Finding | Source | Rule |
+|---|---|---|
+| Medium syncopation gives the most pleasure | Witek et al. 2014 | `rhythm`, scored with Longuet-Higgins and Lee's weights |
+| Voicings built down from the top note in order of importance; fourths; register against or with the soloist | Dias, Guedes and Marques 2014 | `stack`, `fourths`, `bar` |
+| Players add ninths, leave out fifths and roots, and re-space chords | Chen et al. 2020 | `space` |
+| Close intervals low down blur together | Huron 2001, cited in Temperley 2007 | `roomy` |
+| Bass plays the root on about two thirds of chord changes | Riley and Dixon 2023 | `bassBar` |
+| On average 29% of the bars of a jazz melody fit its main clave direction, against 16% in ragtime | Odekerken, Volk and Koops 2017 | `claveMotif` in `grammar.js` |
+| Muffled keys, dry drums, layers added and removed | Neal 2022 | `styles/lofi.js` |
+
+## Piano sound (`player.js`)
+
+| Finding | Source | Rule |
+|---|---|---|
+| With the pedal down, strings ring along through the bridge; one shared filter with many resonances imitates this | Bank et al. 2003 | `sympathetic`, added to the reverb filter so that it costs nothing extra |
+| The harder the hammer strikes, the brighter the tone | Bank et al. 2003 | A treble filter fills the gaps between the recorded strengths, with a slope measured on our own recordings (about 14 dB) |
+
+Beating and two-stage decay are already in the recordings, so they are not modelled.

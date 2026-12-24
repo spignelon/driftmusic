@@ -5,7 +5,8 @@ musical rules. No AI model, no server, no account.
 
 ![driftmusic playing lofi beats](docs/screenshot.png)
 
-The melody, accompaniment and timing rules draw on published research: see [docs/RESEARCH.md](docs/RESEARCH.md).
+The melody, accompaniment, timing and piano sound follow published research. [docs/RESEARCH.md](docs/RESEARCH.md)
+links each finding to the code that uses it, and [REFERENCES.md](REFERENCES.md) lists everything that was read.
 
 ## What it does
 
@@ -69,11 +70,13 @@ domain.
 |---|---|
 | Seed | Operating system randomness. Style, seed and intensity reproduce a tune |
 | Slow drift | 1/f noise moves energy, density, register and tempo over minutes |
-| Form | A tree grammar: section, phrases, one-bar motifs, returning only in altered form |
+| Form | A tree grammar: section, phrases, one-bar motifs. A theme returns now and then with a new accompaniment |
 | Harmony | Weighted chord-to-chord moves and voice leading |
-| Melody | A 1/f contour fitted to the scale and chord |
+| Melody | A 1/f outline, then the most probable note given range, closeness and key (Temperley) |
+| Expression | Phrase arches in tempo and loudness, after the KTH performance rules |
+| Timing | Separate feel for each player: jazz swing by tempo, lofi offsets fixed per track |
 | Raga | Fixed home note, each raga's own rising and falling notes, teentaal tabla |
-| Rhythm | Euclidean patterns, swing, small timing and loudness variation |
+| Rhythm | Euclidean patterns, clave, syncopation-scored accompaniment |
 
 ## Layout
 

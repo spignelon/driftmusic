@@ -3,6 +3,8 @@
   import { onMount } from "svelte";
   import { STYLES } from "../engine/styles.js";
   import { MODES, moves } from "../engine/theory.js";
+  import { isClave } from "../engine/grammar.js";
+  import { profile } from "../engine/melody.js";
   import { RAGAS, THEKA } from "../engine/styles/raga.js";
   import { session } from "../lib/app";
   import { BY_ID, instrumentName } from "../lib/catalog";
@@ -35,7 +37,7 @@
   const melody = $derived<[number, number][]>(info?.melody ?? []);
   const onsets = $derived(new Set((motif ?? []).map(b => Math.floor(b.pos))));
   const chances = $derived.by(() => {
-    if (kind !== "song" || !info) return [];
+    if (kind !== "song" || !info || info.cadence || info.theme === "returns") return [];
     const previous: number = info.at > 0 ? info.progression[info.at - 1] : -1;
     if (previous < 0) return [];
     const [targets, weights] = moves(info.chord[1], previous) as [number[], number[]];
@@ -53,6 +55,9 @@
     return session.roll.filter(n => typeof n.pitch === "number" && n.time <= time && time < n.time + n.duration)
       .sort((a, b) => (a.pitch as number) - (b.pitch as number));
   });
+  const clave = $derived(motif ? isClave(motif.map(b => b.pos)) : false);
+  const feel = $derived(info?.feel ?? null);
+  const ms = (steps: number) => `${steps < 0 ? "−" : "+"}${Math.abs(steps * step * 1000).toFixed(0)} ms`;
   const fixed = (v: number, digits = 2) => (v >= 0 ? "" : "−") + Math.abs(v).toFixed(digits);
   const title = $derived(BY_ID[heard?.style ?? session.settings.style]?.title);
 </script>
@@ -143,20 +148,25 @@ semitones: {(MODES as any)[info.chord[1]].join(" ")}</pre>
             </ul>
           {/if}
           {#if info.borrowed}<p><strong>Borrowed chord:</strong> this one comes from the parallel key, for a moment of surprise.</p>{/if}
+          {#if info.cadence}<p><strong>Cadence:</strong> the section closes with a chord that leads away, the dominant, and home.</p>{/if}
           <p class="muted">Each chord then takes a voicing close to the one before, so the parts move smoothly.</p>
         </section>
       {/if}
 
       {#if motif}
         <section class="card">
-          <h2>Rhythm <span class="tag">Euclidean</span></h2>
+          <h2>Rhythm <span class="tag">{clave ? "clave" : "Euclidean"}</span></h2>
           <p class="cells steps" style:--count={style.bar}>
             {#each { length: style.bar } as _, i (i)}<span class={{ hit: onsets.has(i), on: i === position }}>{i + 1}</span>{/each}
           </p>
+          {#if clave}
+            <p class="muted">This bar follows the clave, in its 3-2 or 2-3 form. In a study of 240 jazz tunes, 29% of the bars of melody fitted a tune’s main clave direction.</p>
+          {:else}
           <pre>hit at slot i when (i·k) mod n &lt; k, then rotated
 k = {motif.length} hits, n = {style.bar / style.grid} slots of {style.grid} sixteenths</pre>
           <p class="muted">This spreads k hits as evenly as possible over n slots, the pattern behind many of the world’s rhythms.
             Variations of a motif may later move a hit.</p>
+          {/if}
         </section>
 
         <section class="card">
@@ -165,9 +175,11 @@ k = {motif.length} hits, n = {style.bar / style.grid} slots of {style.grid} sixt
 score(note) = range × closeness × key × outline
 range     = exp(−(note − centre)² / 58)
 closeness = exp(−(note − last)² / 14.4)
+key       = {(profile(info.chord[1]) as number[]).map(p => p.toFixed(2).slice(1)).join(" ")}
 strong beats and long notes: chord tones only</pre>
-          <p class="muted">The best score wins, with a little chance added. Range, closeness and key follow David Temperley’s
-            model of melody. Standing on the same note scores badly.</p>
+          <p class="muted">The best score wins, with a little chance added. Range, closeness and key are David Temperley’s
+            model of melody, and the key values show how often each step of the scale is sung in 6,217 folk songs. Small steps
+            tend to carry on the same way; standing on one note scores badly.</p>
           <table>
             <thead><tr><th>Beat</th><th>Step</th><th>Note</th><th>Hz</th></tr></thead>
             <tbody>
@@ -181,6 +193,13 @@ strong beats and long notes: chord tones only</pre>
             </tbody>
           </table>
         </section>
+      {:else if info.theme === "returns"}
+        <section class="card">
+          <h2>The theme returns <span class="tag">recall</span></h2>
+          <p>This section brings back the tune that opened this movement, with a new accompaniment and a few added notes.</p>
+          <p class="muted">Listeners enjoy unfamiliar music more when passages come back. A theme returns in about one section in
+            five, and never within two sections of the last time.</p>
+        </section>
       {:else if kind === "song"}
         <section class="card">
           <h2>Melody</h2>
@@ -191,9 +210,10 @@ strong beats and long notes: chord tones only</pre>
       {#if info.texture}
         <section class="card">
           <h2>Accompaniment <span class="tag">syncopation</span></h2>
-          <p>{#if info.band}Band for this track: <strong>{info.band}</strong>. {/if}This phrase is played <strong>{info.texture}</strong>.</p>
+          <p>{#if info.band}Band for this track: <strong>{info.band}</strong>.{" "}{/if}This phrase is played <strong>{info.texture}</strong>.</p>
           <p class="muted">Four bars are planned at a time from small rhythm cells. A rhythm is kept only if it is neither too plain nor
-            too busy, and never twice running. Each chord is re-spaced every time, and the part thins out under a busy tune.</p>
+            too busy, and never twice running. Each chord is re-spaced every time, sometimes built down from its
+            top note in order of importance. The part thins out under a busy tune and moves to the opposite register.</p>
         </section>
       {/if}
 
@@ -253,12 +273,27 @@ strong beats and long notes: chord tones only</pre>
           <pre>time = loop start + note offset + |N(0, 20 ms)|</pre>
         {:else}
           <pre>one step = {kind === "raga" ? "a raga pulse" : "60 / tempo / 4"} = {(step * 1000).toFixed(0)} ms
-time = bar start + position × step + N(0, 6 ms){(info.swing ?? style.swing) !== 0.5
-  ? `\nswing: off-beats delayed by (${(info.swing ?? style.swing).toFixed(2)} − 0.5) × 4 steps\nsoloist: on-beats late by 9% of a beat`
-  : "\nsoloist: 14 ms ahead of the accompaniment"}
-loudness follows its own 1/f noise</pre>
+time = bar start + feel(position) × step{kind === "synth" || kind === "chip" || feel?.name === "dilla" ? "" : " + 1/f clock drift"} + N(0, 4 ms)
+{#if feel?.name === "swing"}long : short eighths
+  drummer {feel.drummer.toFixed(2)} : 1
+  soloist {feel.soloist.toFixed(2)} : 1
+soloist late on the beat by {(feel.delay * 1000).toFixed(0)} ms{:else if feel?.name === "dilla"}snare         {ms(feel.snare)}
+kick off beat {ms(feel.kick)}
+bass          {ms(feel.bass)}
+off-beat hats {ms(feel.drag * 0.46)}{:else if feel?.name === "waltz"}beats: short, long, in between{:else if kind === "song"}melody 20 ms ahead of the accompaniment{/if}</pre>
         {/if}
-        <p class="muted">Tiny random delays and changes of touch keep it from sounding like a machine.</p>
+        {#if feel?.name === "swing"}
+          <p class="muted">Drummers swing hard when slow and almost evenly when fast. Soloists play more evenly, so they land late on
+            the beat and meet the drummer on the off-beat.</p>
+        {:else if feel?.name === "dilla"}
+          <p class="muted">Drawn once for this track and repeated exactly in every bar, after J Dilla’s way of placing beats. Only the
+            keys and the tune get the small random part.</p>
+        {:else if kind === "song"}
+          <p class="muted">Phrases of four and eight bars speed up and grow, then slow down and fade, more in a nocturne than in a
+            sonata, and not at all in Sleep and Deep focus. High notes and tense notes are played a little louder.</p>
+        {:else}
+          <p class="muted">Tiny random delays and changes of touch keep it from sounding like a machine.</p>
+        {/if}
       </section>
 
       {#if note}

@@ -15,7 +15,7 @@ export function repetition(style) {
       const melody = bar.info.melody ?? [], tune = new Set(melody.map(m => m[1]));
       // The accompaniment: pitched notes that are neither bass nor tune.
       const comp = bar.notes.filter(n => typeof n.pitch === "number" && !["sub", "bass"].includes(n.instrument) && !tune.has(n.pitch));
-      const rhythm = [...new Set(comp.map(n => Math.round((n.time - bar.start) / step)))].join(",");
+      const rhythm = [...new Set(comp.map(n => Math.round(n.pos)))].join(",");
       const full = `${rhythm}|${[...new Set(comp.map(n => n.pitch))].sort().join(",")}`;
       bars++;
       tally.beatOne += /^0(,|$)/.test(rhythm);

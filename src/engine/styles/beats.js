@@ -3,6 +3,7 @@ import * as T from "../theory.js";
 import * as G from "../grammar.js";
 import { BASS, ev, melodyOf, chordNotes, sections } from "./common.js";
 import { Comper } from "../comping.js";
+import { jazzFeel, machine, straight } from "../feel.js";
 import { lofi } from "./lofi.js";
 
 // Voice each chord of a progression, leading smoothly from one to the next.
@@ -68,8 +69,11 @@ function* jazz(c) {
     const tempo = rng.uniform(...c.style.tempo) * (1 + 0.15 * c.energyBias);
     const [first, second] = pickTwo(c, CHANGES);
     const progression = voicings(c, [...first, ...second], 50, 67);
-    const comper = new Comper(c.accompany, { instrument: "piano", low: 50, high: 67, level: 0.28, textures: ["block", "shell", "rolled"] });
-    const head = [motifOf(c, 0.3, 0.55), motifOf(c, 0.25, 0.45), motifOf(c, 0.35, 0.55)];
+    const comper = new Comper(c.accompany, { instrument: "piano", low: 50, high: 67, level: 0.28, textures: ["block", "shell", "rolled"], quartal: true });
+    c.feel = c.without.has("feel") ? straight : jazzFeel(tempo);
+    // The clave shapes about three bars of melody in ten.
+    const idea = (low, high) => (!c.without.has("clave") && rng.random() < 0.3 ? G.claveMotif(c.ideas, c.line) : motifOf(c, low, high));
+    const head = [idea(0.3, 0.55), idea(0.25, 0.45), idea(0.35, 0.55)];
     const identity = JSON.stringify([c.root, c.mode, first, second, Math.round(tempo), head]);
     let place = 0;
     for (const [section, length, closing] of sections(c, JAZZ_FORM)) {
@@ -86,20 +90,20 @@ function* jazz(c) {
         if (ending) events.push(ev("bass", 0, 12, line[0], 0.7));
         else line.forEach((pitch, beat) => events.push(ev("bass", beat * 4, 4, pitch, c.velocity(beat % 2 ? 0.48 : 0.62, 0.05))));
         if (section !== "intro" && !ending) events.push(...brushwork(c, energy, i === length - 1));
-        let idea = null;
-        if (section === "head") idea = [head[0], G.answer(c.ideas, head[0]), head[1], G.answer(c.ideas, head[2])][i % 4];
+        let phrase = null;
+        if (section === "head") phrase = [head[0], G.answer(c.ideas, head[0]), head[1], G.answer(c.ideas, head[2])][i % 4];
         else if (section === "solo" && (i % 4 !== 3 || rng.random() < 0.3)) // new ideas, with room to breathe
-          idea = i % 2 ? G.answer(c.ideas, motifOf(c, 0.45, 0.6 + 0.2 * energy)) : G.vary(c.ideas, head[i % 3], G.TRANSFORMS);
-        const tune = idea ? leadLine(c, idea, pcs, "piano", { centre: 74, velocity: c.velocity(0.5 + 0.15 * energy),
+          phrase = i % 2 ? G.answer(c.ideas, idea(0.45, 0.6 + 0.2 * energy)) : G.vary(c.ideas, head[i % 3], G.TRANSFORMS);
+        const tune = phrase ? leadLine(c, phrase, pcs, "piano", { centre: 74, velocity: c.velocity(0.5 + 0.15 * energy),
           resolve: i % 4 === 3 || (section === "head" && i % 2 === 1) }) : [];
         // The piano answers the tune: busy where it rests, spare where it is busy.
         if (ending) events.push(...voicing.map(pitch => ev("piano", 0, 16, pitch, c.velocity(0.3, 0.04))));
-        else events.push(...comper.bar(c, { pcs, next: next.pcs, busy: tune.map(e => e.pos), energy, place }));
+        else events.push(...comper.bar(c, { pcs, next: next.pcs, tune, energy, place }));
         events.push(...tune);
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
           track: number, identity, section, place: place++, texture: ending ? undefined : comper.texture,
           progression: ending ? [0] : progression.map(x => x.degree), at: ending ? 0 : i % 8, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(c.express(events, i % 8, pcs, next.pcs, 74), info, 60 / tempo / 4, { clock: 0.005 });
       }
     }
   }
@@ -117,6 +121,7 @@ const CHIP_FORM = [["A", 8], ["A", 8], ["B", 8], ["A", 8], ["C", 8], ["A", 8]];
 
 function* synthwave(c) {
   const rng = c.rng;
+  c.feel = machine;
   for (let number = 1; ; number++) {
     newKey(c);
     if (rng.random() < 0.4) c.mode = rng.choice(c.style.modes);
@@ -151,7 +156,7 @@ function* synthwave(c) {
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
           progression: (section === "chorus" ? chorus : verse).map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(events, info, 60 / tempo / 4, { clock: 0 });
       }
     }
   }
@@ -159,6 +164,7 @@ function* synthwave(c) {
 
 function* chiptune(c) {
   const rng = c.rng;
+  c.feel = machine;
   for (let number = 1; ; number++) {
     newKey(c);
     if (rng.random() < 0.4) c.mode = rng.choice(c.style.modes);
@@ -195,7 +201,7 @@ function* chiptune(c) {
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
           progression: chords.map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+        yield c.timedBar(events, info, 60 / tempo / 4, { clock: 0 });
       }
     }
   }

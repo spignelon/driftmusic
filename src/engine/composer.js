@@ -4,6 +4,8 @@ import { Pink, stream } from "./random.js";
 import * as T from "./theory.js";
 import * as G from "./grammar.js";
 import { pickNote } from "./melody.js";
+import { amounts, punctuate, shape, tempoAt } from "./expression.js";
+import { isDrum, straight, waltzFeel } from "./feel.js";
 import { STYLES } from "./styles.js";
 import { BASS, ev } from "./styles/common.js";
 import { SONG } from "./styles/song.js";
@@ -12,12 +14,10 @@ import { ragaBars } from "./styles/raga.js";
 
 const SECTION_BARS = 8, WINDOW = 4, LOOP_TILE = 4;
 const CHARACTERS = ["flowing", "nocturne", "sonata"];
-// Tempo over the eight bars of a phrase, after the KTH "phrase arch" rule.
-const ARCH = [0.965, 0.995, 1.015, 1.03, 1.03, 1.015, 0.985, 0.945];
-const STEADY = new Set(["sleep", "focus"]);
 
 export class Composer {
-  constructor(styleName, seed, energyBias = 0) {
+  // `without` names rules to leave out, to hear or measure what each one does.
+  constructor(styleName, seed, energyBias = 0, without = []) {
     this.name = styleName;
     this.style = STYLES[styleName];
     this.seed = seed;
@@ -33,7 +33,11 @@ export class Composer {
     this.touch = new Pink(rng("touch"), 6);
     this.pick = rng("tune"); // choosing melody notes
     this.accompany = rng("accompany");
-    this.swing = this.style.swing; // a style may change the feel from track to track
+    this.without = new Set(without);
+    this.feel = styleName === "waltz" && !this.without.has("feel") ? waltzFeel : straight; // beats change it from track to track
+    this.clock = new Pink(rng("clock"), 6); // the player's slowly wandering sense of time
+    this.wander = 0;
+    this.touches = rng("ornaments");
     this.leap = 0;
     this.root = this.rng.below(12);
     this.mode = this.rng.choice(this.style.modes);
@@ -67,8 +71,7 @@ export class Composer {
     return Math.max(0.08, Math.min(1, base + spread * this.touch.next() + this.human.uniform(-0.03, 0.03)));
   }
   changeKey() {
-    this.root = (this.root + this.rng.choice([5, 7, 5, 7, 2, 10, 3])) % 12;
-    if (this.rng.random() < 0.4) this.mode = this.rng.choice(this.style.modes);
+    [this.root, this.mode] = T.nearKey(this.rng, this.root, this.mode, this.style.modes);
     this.nextKeyChange = this.section + this.rng.int(5, 9);
   }
   keyName() {
@@ -89,6 +92,7 @@ export class Composer {
       figure: arc.choice(T.range(0, 8).filter(f => f !== previous.figure)),
       register: arc.uniform(-4, 4), weight: arc.uniform(-0.18, 0.18), density: arc.uniform(0.75, 1.25),
       until: this.section + arc.int(6, 12),
+      theme: null, // the first section's tune, which comes back later
     };
   }
 
@@ -99,13 +103,17 @@ export class Composer {
       const energy = this.level("energy", 0.5 + 0.9 * this.energyBias + this.movement.weight, 0.2);
       const tempo = this.baseTempo * this.movement.tempo * (1 + 0.28 * this.energyBias) * (1 + 0.04 * this.drift.tempo.next());
       const [events, infos] = this.uniqueSection(energy);
+      const plays = this.without.has("expression") ? {} : amounts(this.name, this.movement.character);
       for (let i = 0; i < events.length; i++) {
-        const arch = STEADY.has(this.name) ? 1 : ARCH[i];
-        for (const e of events[i]) e.velocity = Math.min(1, e.velocity * (1 + 2 * (arch - 1)));
-        const extra = { tempo: Math.round(tempo * arch), energy, character: this.movement.character, movement: this.movementNumber };
+        const last = !this.hold && this.section === this.movement.until - 1;
+        const extra = { tempo: Math.round(tempo), energy, character: this.movement.character, movement: this.movementNumber };
         if (this.name === "elpiano") extra.texture = this.comper?.texture;
-        if (!this.hold && this.section === this.movement.until - 1) extra.left = events.length - i;
-        yield this.timedBar(events[i], { ...infos[i], ...extra }, 60 / (tempo * arch) / 4);
+        if (last) extra.left = events.length - i;
+        const pcs = bar => T.chordPcs(infos[bar].chord[0], infos[bar].chord[1], infos[bar].chord[2], this.style.chordSize);
+        const played = shape(events[i], { amount: plays.dynamics, at: i, chord: pcs(i), next: infos[i + 1] && pcs(i + 1),
+          root: this.root, centre: infos[i].centre, bar: this.style.bar });
+        yield this.timedBar(played, { ...infos[i], ...extra }, 60 / tempo / 4,
+          { clock: plays.clock, speed: plays.tempo ? at => tempoAt(i + at, plays.tempo, last) : null });
       }
       this.section++;
     }
@@ -115,8 +123,9 @@ export class Composer {
   uniqueSection(energy) {
     const start = [this.degree, this.voicing, this.lastMelody, this.motifs.slice()];
     let events, infos, keys, joined;
+    const back = this.themeDue();
     for (let attempt = 0; attempt < 12; attempt++) {
-      [events, infos] = this.compose(energy);
+      [events, infos] = this.compose(energy, attempt < 8 && back);
       joined = [...this.tail, ...events.map((e, i) => this.signature(e, infos[i]))];
       keys = [];
       for (let i = 0; i + WINDOW <= joined.length; i++) keys.push(joined.slice(i, i + WINDOW).join("|"));
@@ -124,10 +133,24 @@ export class Composer {
       [this.degree, this.voicing, this.lastMelody] = start;
       this.motifs = start[3].slice();
     }
+    if (this.draft && this.draft.tune.filter(line => line.length).length >= 6) [this.movement.theme, this.movement.heard] = [this.draft, this.section];
+    else if (infos[0].theme === "returns") this.movement.heard = this.section;
+    if (this.movement.heard !== this.section) for (const info of infos) info.theme = undefined;
     for (const key of keys) this.seen.add(key);
     while (this.seen.size > 20000) this.seen.delete(this.seen.values().next().value);
     this.tail = joined.slice(-(WINDOW - 1));
     return [events, infos];
+  }
+
+  // Should the movement's theme return now? Listeners like unfamiliar music better, and find
+  // it more human, when passages come back (Margulis 2013), but not too often: about one
+  // section in five, and never within two sections of the last time.
+  themeDue() {
+    const { theme, heard, until } = this.movement;
+    if (!theme || this.without.has("themes")) return false;
+    const gap = this.section - heard;
+    if (gap < 3) return false;
+    return gap > 4 || (!this.hold && this.section === until - 1) || this.touches.random() < (gap === 3 ? 0.25 : 0.6);
   }
 
   signature(events, info) {
@@ -135,12 +158,18 @@ export class Composer {
     return `${info.chord.join(",")};${notes.sort().join(",")}`;
   }
 
-  compose(energy) {
+  compose(energy, back = false) {
     const { rng, style, movement } = this;
-    const degrees = T.range(0, SECTION_BARS).map(bar => {
+    const degrees = back ? movement.theme.degrees : T.range(0, SECTION_BARS).map(bar => {
       this.degree = bar === 0 && rng.random() < 0.5 ? 0 : T.nextDegree(rng, this.mode, this.degree);
       return this.degree;
     });
+    // Most sections close with a cadence: a chord that leads away, the dominant, and home.
+    const cadence = !back && !this.without.has("cadence") && rng.random() < 0.6;
+    if (cadence) {
+      degrees.splice(5, 3, rng.choice([3, 1]), 4, 0);
+      this.degree = 0;
+    }
     const density = style.density * (0.6 + 0.8 * this.level("density", 0.5, 0.5)) * movement.density * (0.75 + 0.5 * energy);
     const register = this.drift.register.next();
     const song = SONG[this.name] ?? SONG.default;
@@ -151,9 +180,11 @@ export class Composer {
     const form = G.chooseForm(rng);
     const silent = new Set(T.range(0, 4).filter(() => rng.random() < 0.35 * (1 - energy)));
     const stringPattern = rng.below(4);
-    const events = [], infos = [];
+    const events = [], infos = [], tune = [];
+    const recalled = back && this.recall(movement.theme, centre);
     degrees.forEach((degree, bar) => {
-      const pcs = T.chordPcs(this.root, this.mode, degree, style.chordSize);
+      // At the cadence the seventh makes the way home clear.
+      const pcs = T.chordPcs(this.root, this.mode, degree, degree === 4 && bar === 6 ? 4 : style.chordSize);
       this.voicing = T.voiceLead(this.voicing, pcs.slice(1), 52, 71);
       const bass = T.nearest(BASS.filter(n => n % 12 === pcs[0]), 40);
       const final = bar === SECTION_BARS - 1;
@@ -164,15 +195,40 @@ export class Composer {
       if (label.endsWith("''")) motif = G.vary(stream(this.seed, `v${this.section}:${label}`), motif, G.GENTLE, style.bar);
       if (bar % 2 === 1) motif = G.answer(this.ideas, motif);
       let line = [];
-      if (!silent.has(phrase)) {
-        line = this.melodyLine(motif, pcs, centre + [0, 2, 5, -1][phrase], bar % 2 === 1, bar === SECTION_BARS - 1);
-        barEvents.push(...this.shade(line, energy, phrase));
-      }
+      const middle = centre + [0, 2, 5, -1][phrase];
+      if (recalled) line = recalled[bar];
+      else if (!silent.has(phrase)) line = this.melodyLine(motif, pcs, middle, bar % 2 === 1, bar === SECTION_BARS - 1);
+      tune.push(line);
+      if (!this.without.has("expression")) line = punctuate(line);
+      barEvents.push(...this.shade(line, energy, phrase));
       events.push(barEvents);
       infos.push({ chord: [this.root, this.mode, degree], key: this.keyName(), melody: line.map(e => [e.pos, e.pitch]),
-        motif: silent.has(phrase) ? null : motif, form, phrase, progression: degrees, at: bar, density });
+        motif: silent.has(phrase) || back ? null : motif, form: back ? undefined : form, phrase, progression: degrees, at: bar, density,
+        centre: middle, cadence: cadence && bar > 4, lead: this.voice.lead, theme: back ? "returns" : movement.theme ? undefined : "first" });
     });
+    // The first full section of a movement is its theme.
+    if (back) this.lastMelody = tune.flat().at(-1)?.pitch ?? this.lastMelody;
+    this.draft = back || movement.theme ? null : { degrees, tune, root: this.root, mode: this.mode, lead: this.voice.lead };
     return [events, infos];
+  }
+
+  // The theme again, in the present key and register, with a few added notes.
+  recall({ tune, root, mode }, centre) {
+    const notes = tune.flat(), rng = this.touches;
+    const average = notes.reduce((a, e) => a + e.pitch, 0) / notes.length;
+    const shift = 12 * Math.round((centre - average - (this.root - root)) / 12);
+    const place = pitch => { // the same step of the scale, wherever that now lies
+      const above = pitch - root, octave = Math.floor(above / 12), step = T.MODES[mode].indexOf(above - 12 * octave);
+      return this.root + 12 * octave + T.MODES[this.mode][step] + shift;
+    };
+    return tune.map((line, bar) => line.flatMap((e, i) => {
+      const pitch = place(e.pitch);
+      const same = ev(this.voice.lead, e.pos, e.length, pitch, this.velocity(0.55), { lead: true });
+      if (e.length < 4 || rng.random() > 0.3 || (bar === 7 && i === line.length - 1)) return [same];
+      const half = e.length / 2, scale = T.scaleNotes(this.root, this.mode, pitch - 4, pitch + 4);
+      const beside = scale[scale.indexOf(pitch) + rng.choice([-1, 1])];
+      return [{ ...same, length: half }, { ...same, pos: e.pos + half, length: half, pitch: beside, velocity: same.velocity * 0.85 }];
+    }));
   }
 
   pickMotif(density) {
@@ -190,12 +246,13 @@ export class Composer {
     const scale = T.scaleNotes(this.root, this.mode, low, high);
     const tones = pcs.slice(0, 4);
     const chord = scale.filter(n => tones.includes(n % 12));
+    const degreeOf = pitch => T.MODES[this.mode].indexOf((pitch - this.root + 120) % 12);
     return motif.map((beat, i) => {
       const onBeat = beat.pos % strong === 0 || beat.length >= 6;
       // The first note of a bar moves from the last one by as much as the motif starts high or low.
       const step = i ? beat.step - motif[i - 1].step : Math.max(-2, Math.min(2, beat.step));
-      let pitch = pickNote(this.pick, { scale, chord, root: this.root, mode: this.mode, centre,
-        previous: this.lastMelody, leap: this.leap, step, strong: onBeat });
+      let pitch = pickNote(this.pick, { scale, chord, degreeOf, mode: this.mode, centre,
+        previous: this.lastMelody, leap: this.leap, step, strong: onBeat, without: this.without });
       let length = beat.length;
       if (phraseEnd && i === motif.length - 1) { // resolve
         const rest = pcs.slice(0, final ? 2 : 3);
@@ -227,31 +284,50 @@ export class Composer {
     return out;
   }
 
-  timedBar(events, info, step) {
-    const start = this.time, swing = this.swing;
+  // Shape one bar of a track, `at` bars into its phrase.
+  express(events, at, chord, next, centre) {
+    const plays = this.without.has("expression") ? {} : amounts(this.name);
+    return shape(events, { amount: plays.dynamics, at, chord, next, root: this.root, centre });
+  }
+
+  // Turn written positions into seconds: the players' feel, then the tempo of the phrase,
+  // then a clock that wanders slowly and hands that are never quite exact.
+  timedBar(events, info, step, { clock = 0.006, speed = null } = {}) {
+    const start = this.time, { bar } = this.style, feel = this.feel;
+    // Seconds from the start of the bar to each sixteenth.
+    const reach = [0];
+    for (let i = 0; i < bar; i++) reach.push(reach[i] + step / (speed ? speed((i + 0.5) / bar) : 1));
+    const duration = reach[bar];
+    const seconds = pos => {
+      const i = Math.max(0, Math.min(bar - 1, Math.floor(pos)));
+      return reach[i] + (pos - i) * (reach[i + 1] - reach[i]);
+    };
+    const drift = [this.wander, ...T.range(0, bar / 4).map(() => clock * this.clock.next())];
+    this.wander = drift.at(-1);
+    const wander = pos => {
+      const beat = Math.max(0, Math.min(bar / 4 - 1, Math.floor(pos / 4))), x = pos / 4 - beat;
+      return clock + drift[beat] + (drift[beat + 1] - drift[beat]) * x;
+    };
     const notes = [...events].sort((a, b) => a.pos - b.pos).map(e => {
-      let offset = e.pos;
-      if (swing !== 0.5 && Math.floor(e.pos) % 4 === 2) offset += (swing - 0.5) * 4;
-      // Players differ: the soloist leads slightly in classical playing and lags on the beat
-      // in swung music, where the off-beats stay with the band.
-      let lag = e.late ?? 0;
-      if (e.lead) lag += swing === 0.5 ? -0.014 : e.pos % 4 === 0 ? 0.36 * step : 0;
-      const jitter = this.human.gauss(0, e.lead || e.comp ? 0.004 : 0.006) + lag;
-      const note = { instrument: e.instrument, time: Math.max(start, start + offset * step + jitter),
+      const hand = this.human.gauss(0, 0.004); // drawn for every note, so that all styles use the stream alike
+      const steady = feel.machine ? isDrum(e) || e.instrument === "sub" : false;
+      const time = seconds(feel.warp(e.pos, e)) + feel.lag(e.pos, e, step) + (clock ? wander(e.pos) : 0) + (steady ? 0 : hand);
+      const note = { instrument: e.instrument, pos: e.pos, time: Math.max(start, start + time),
         duration: e.length * step, pitch: e.pitch, velocity: e.velocity };
       if (e.from !== undefined) note.from = e.from; // glide up or down from this pitch
       if (e.tune !== undefined) note.tune = e.tune; // tuned drum: the pitch class to match
       return note;
     });
-    const duration = this.style.bar * step;
     this.time += duration;
-    info.live = this.probe(info);
+    if (speed) info.tempo = Math.round((15 * bar) / duration);
+    if (feel.name !== "straight") info.feel = { ...feel, warp: undefined, lag: undefined };
+    info.live = this.probe(info, clock > 0);
     return { start, duration, notes, signature: this.signature(events, info), info };
   }
 
   // What the generators held when this bar was written. Only reads; changes nothing.
-  probe(info) {
-    const pinks = { ...this.drift, melody: this.line, touch: this.touch };
+  probe(info, ticking = false) {
+    const pinks = { ...this.drift, melody: this.line, touch: this.touch, ...(ticking && { clock: this.clock }) };
     const motif = "motif" in info ? info.motif : this.motifUsed;
     this.motifUsed = null;
     return {

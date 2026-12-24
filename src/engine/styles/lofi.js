@@ -2,6 +2,7 @@
 import * as T from "../theory.js";
 import * as G from "../grammar.js";
 import { Comper, bassBar, BASS_SHAPES } from "../comping.js";
+import { lofiFeel, straight } from "../feel.js";
 import { ev, melodyOf, sections } from "./common.js";
 
 const TYPES = {
@@ -29,14 +30,14 @@ const FORMS = [
 const KICKS = [[0, 10], [0, 7, 10], [0, 3, 10], [0, 10, 11], [0, 8, 10], [0, 6, 9, 10], [0, 9], [0, 3, 8, 11], [0, 7]];
 
 // One bar of drums. The pattern stays; small things change every couple of bars.
-function groove(c, rng, { kicks, snare, hats, ghosts, late }, { energy, bar, fill, amount }) {
+function groove(c, rng, { kicks, snare, hats, ghosts }, { energy, bar, fill, amount }) {
   const out = [];
   const dropped = bar % 2 === 1 && kicks.length > 1 && rng.random() < 0.3 ? rng.int(1, kicks.length - 1) : -1;
   kicks.forEach((pos, i) => i !== dropped && out.push(ev("drums", pos, 2, "boom", (pos === 0 ? 0.85 : 0.68) * amount)));
   if (bar % 4 === 3 && rng.random() < 0.35) out.push(ev("drums", 15, 1, "boom", 0.4 * amount));
   for (const pos of [4, 12]) {
-    if (amount > 0.6) out.push(ev("drums", pos, 2, "snap", 0.6 * amount, { late }), ev("drums", pos, 2, snare, 0.55, { late }));
-    else out.push(ev("drums", pos, 2, "rim", 0.45, { late }));
+    if (amount > 0.6) out.push(ev("drums", pos, 2, "snap", 0.6 * amount), ev("drums", pos, 2, snare, 0.55));
+    else out.push(ev("drums", pos, 2, "rim", 0.45));
   }
   if (ghosts && rng.random() < 0.55) out.push(ev("drums", rng.choice([7, 9, 15]), 1, "snare", c.velocity(0.18, 0.04)));
   const step = energy > 0.35 ? hats : 4;
@@ -66,11 +67,10 @@ export function* lofi(c) {
     const form = rng.choice(FORMS);
     const comper = new Comper(c.accompany, { instrument: keys, low: keys === "guitar" ? 50 : 52, high: 70,
       level: keys === "guitar" ? 0.4 : 0.36, textures: band.textures });
-    const drums = { kicks: rng.choice(KICKS), snare: rng.choice(["snare", "rim"]), hats: rng.choice([2, 2, 4]),
-      ghosts: rng.random() < 0.6, late: rng.uniform(0.006, 0.026) };
+    const drums = { kicks: rng.choice(KICKS), snare: rng.choice(["snare", "rim"]), hats: rng.choice([2, 2, 4]), ghosts: rng.random() < 0.6 };
     const bridgeKicks = rng.choice(KICKS.filter(k => k !== drums.kicks));
     const bassShapes = [rng.choice(BASS_SHAPES), rng.choice(BASS_SHAPES), rng.choice(BASS_SHAPES)];
-    c.swing = rng.uniform(0.54, 0.66); // how far the off-beats lean back
+    c.feel = c.without.has("feel") ? straight : lofiFeel(rng); // the same in every bar of the track
     const motif = (low, high) => G.newMotif(c.ideas, c.line, c.rng.uniform(low, high), c.style.grid);
     const hook = motif(0.3, 0.5), counter = motif(0.2, 0.4);
     c.lastMelody = null;
@@ -102,7 +102,7 @@ export function* lofi(c) {
         else if (section === "break" && i % 2 === 0) idea = G.vary(c.ideas, hook, G.GENTLE);
         const line = !idea ? [] : c.melodyLine(idea, pcs, 76, i % 4 === 1, false).map(e =>
           ({ ...ev(lead, e.pos, e.length, e.pitch + (bell ? 12 : 0), e.velocity * (bell ? 0.6 : 1)), lead: true }));
-        const events = comper.bar(c, { pcs, next, mode: barMode, busy: line.map(e => e.pos), energy, place });
+        const events = comper.bar(c, { pcs, next, mode: barMode, tune: line, energy, place });
         events.push(...line);
         const withBass = section !== "outro" && (section !== "intro" || i >= length / 2);
         if (withBass) {
@@ -116,8 +116,8 @@ export function* lofi(c) {
             { energy, bar: i, fill: i === length - 1, amount: band.drums }));
         const info = { chord: [c.root, barMode, degree], key: `${T.KEY_NAMES[c.root]} ${mode}`, borrowed: barMode !== mode, tempo: Math.round(tempo), energy,
           progression: chords, at, track: number, identity, section, band: type, texture: comper.texture,
-          swing: c.swing, left: closing ? length - i : undefined, melody: melodyOf(events) };
-        yield c.timedBar(events, info, 60 / tempo / 4);
+          left: closing ? length - i : undefined, melody: melodyOf(events) };
+        yield c.timedBar(c.express(events, i % 8, pcs, next, 76), info, 60 / tempo / 4, { clock: 0 });
         c.mode = mode;
       }
     }
