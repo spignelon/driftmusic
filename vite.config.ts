@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     svelte(),
     VitePWA({
-      registerType: "prompt", // a new version waits until next visit, so it never cuts the music
+      registerType: "prompt", // src/lib/update.svelte.ts decides when, so it never cuts the music
       injectRegister: false,
       manifest: {
         name: "Drift Music",
