@@ -55,7 +55,8 @@
 
   if ("mediaSession" in navigator) {
     navigator.mediaSession.setActionHandler("play", () => session.start());
-    navigator.mediaSession.setActionHandler("pause", () => session.stop());
+    navigator.mediaSession.setActionHandler("pause", () => session.pause());
+    navigator.mediaSession.setActionHandler("stop", () => session.stop());
     navigator.mediaSession.setActionHandler("nexttrack", () => session.changeTune());
   }
 </script>

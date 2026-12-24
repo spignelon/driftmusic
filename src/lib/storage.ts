@@ -10,7 +10,6 @@ export interface Stored {
   mix: Record<string, Record<string, number>>;
   ambience: Record<string, number>;
   theme: "dark" | "light";
-  background: boolean;
   favourites: Tune[];
   recent: Tune[];
   listened: { day: string; seconds: number };
@@ -22,7 +21,7 @@ const KEY = "driftmusic:v1";
 
 export const defaults = (): Stored => ({
   version: 2, style: "piano", energy: 0, changeIndex: 0, volume: 0.8, mix: {}, ambience: {}, theme: "dark",
-  background: false, favourites: [], recent: [], listened: { day: "", seconds: 0 }, workMinutes: 25, restMinutes: 5,
+  favourites: [], recent: [], listened: { day: "", seconds: 0 }, workMinutes: 25, restMinutes: 5,
 });
 
 // Before version 2 the site opened on lofi, so a saved "lofi" says nothing about
