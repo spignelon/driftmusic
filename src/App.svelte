@@ -10,6 +10,7 @@
   import Settings from "./components/Settings.svelte";
   import Icon from "./components/Icon.svelte";
   import Live from "./components/Live.svelte";
+  import Update from "./components/Update.svelte";
 
   const TABS = [
     { id: "mixer", label: "Mixer", view: Mixer },
@@ -106,7 +107,7 @@
     {#if open}<button class="scrim" onclick={() => (open = false)} aria-label="Close panel" tabindex="-1"></button>{/if}
   </main>
 
-  <div class="player"><Dock /></div>
+  <div class="player"><Update /><Dock /></div>
 </div>
 
 <style>
@@ -172,6 +173,7 @@
   /* Phones: one scrolling page, player fixed at the bottom, panels as bottom sheets. */
   @media (max-width: 759px) {
     .app { display: block; height: auto; min-height: 100dvh; padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+    .app:has(:global(.update)) { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
     header { padding-inline: 14px; }
     .logo span { font-size: 16px; }
     nav button { width: 44px; padding: 0; justify-content: center; }
