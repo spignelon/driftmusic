@@ -63,6 +63,7 @@ export function watchForUpdates() {
         registration.update().catch(() => {}); // offline: try again later
       };
       setInterval(check, HOUR);
+      addEventListener("online", check);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible" && Date.now() - last > PAUSE) check();
       });
