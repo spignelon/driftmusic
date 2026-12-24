@@ -1,5 +1,7 @@
 // Saves every recording on the device, so that all styles play without a network.
 // The app itself is stored by the service worker, which also answers from this same cache.
+import { shell } from "./shell";
+
 const CACHE = "driftmusic-samples"; // named in vite.config.ts too
 const AT_ONCE = 6, QUIETLY = 2; // recordings at a time: when asked, and by itself
 const WANTED = "driftmusic:offline"; // remembers that the listener asked for everything
@@ -15,7 +17,7 @@ function want(value: boolean) {
 }
 
 export const offline = $state({
-  supported: "serviceWorker" in navigator && "caches" in globalThis,
+  supported: !shell && "serviceWorker" in navigator && "caches" in globalThis,
   total: 0,
   saved: 0,
   wanted: remembered() === "yes",

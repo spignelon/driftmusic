@@ -131,6 +131,7 @@ npm test        # checks the composer
 run `npx wrangler login`, then `npm run deploy`.
 
 The composer is in [`src/engine/`](src/engine/), in plain JavaScript. The interface is Svelte.
+The Android app in [`android/`](android/) is a small shell around the same code.
 To add a style or an instrument, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
