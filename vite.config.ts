@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "prompt", // a new version waits until next visit, so it never cuts the music
       injectRegister: false,
       manifest: {
-        name: "driftmusic",
-        short_name: "driftmusic",
+        name: "Drift Music",
+        short_name: "Drift Music",
         description: "Endless focus music composed in your browser from mathematics.",
         display: "standalone",
         background_color: "#0a0b10",

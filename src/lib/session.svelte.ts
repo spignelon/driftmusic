@@ -394,7 +394,7 @@ export class Session {
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
     if (this.playing) navigator.mediaSession.metadata = new MediaMetadata({
-      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "driftmusic",
+      title: BY_ID[this.now?.style ?? this.settings.style].title, artist: "Drift Music",
       artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
   }
@@ -511,7 +511,7 @@ export class Session {
     if (!tune) return;
     const url = `${location.origin}${location.pathname}${toHash(tune)}`;
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "driftmusic", url });
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "Drift Music", url });
       else {
         await navigator.clipboard.writeText(url);
         this.notice = "Link copied.";

@@ -1,4 +1,4 @@
-// The rules taken from research on how people play: see docs/RESEARCH.md.
+// The rules taken from research on how people play: see REFERENCES.md.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Composer } from "../src/engine/composer.js";
