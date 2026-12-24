@@ -14,6 +14,8 @@ musical rules. No AI model, no server, no account.
   plus a few sounds computed from arithmetic.
 - **Change tune** fades out and brings in a new one. A slider does it for you
   every 1 to 60 minutes.
+- **Live score:** watch the notes as they play, with the rules, formulas and
+  numbers that wrote each bar.
 - **Focus tools:** sleep timer and Pomodoro.
 - **Mixer:** a volume for each instrument, and optional rain, vinyl, waves, wind
   and fire.

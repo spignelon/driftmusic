@@ -35,6 +35,7 @@
     <dt>Space</dt><dd>Play or stop</dd>
     <dt>N</dt><dd>Change tune</dd>
     <dt>S</dt><dd>Save tune</dd>
+    <dt>L</dt><dd>Live score</dd>
     <dt>↑ ↓</dt><dd>Volume</dd>
     <dt>Esc</dt><dd>Close panel</dd>
   </dl>

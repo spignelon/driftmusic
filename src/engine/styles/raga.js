@@ -22,7 +22,7 @@ export const RAGAS = {
 };
 
 // Teentaal: sixteen beats in four groups of four.
-const THEKA = ["dha", "dhin", "dhin", "dha", "dha", "dhin", "dhin", "dha",
+export const THEKA = ["dha", "dhin", "dhin", "dha", "dha", "dhin", "dhin", "dha",
   "dha", "tin", "tin", "ta", "ta", "dhin", "dhin", "dha"];
 const BOLS = { dha: ["na", "ghe1"], dhin: ["na_s", "ghe2"], tin: ["na_o"], ta: ["na"] };
 

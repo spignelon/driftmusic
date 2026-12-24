@@ -38,8 +38,11 @@ export function scaleNotes(root, mode, low, high) {
 export const chordPcs = (root, mode, degree, size) =>
   range(0, size).map(i => (root + MODES[mode][(degree + 2 * i) % 7]) % 12);
 
+// The chords that may follow this one, and how likely each is.
+export const moves = (mode, degree) => (MINOR.has(mode) ? MINOR_MOVES : MAJOR_MOVES)[degree];
+
 export function nextDegree(rng, mode, degree) {
-  const [targets, weights] = (MINOR.has(mode) ? MINOR_MOVES : MAJOR_MOVES)[degree];
+  const [targets, weights] = moves(mode, degree);
   return rng.weighted(targets, weights);
 }
 

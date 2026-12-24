@@ -12,6 +12,8 @@ const MANUAL: Fade = { out: 3, pause: 0.5, in: 3 };
 const SLEEP_FADE = 60;
 
 export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
+// For the live view: also how long it lasts and how the recording was bent to make it.
+export interface NoteRolled extends NoteSeen { duration: number; from?: number; ratio: number; level: number; owner: number }
 
 interface Audio_ {
   ctx: AudioContext;
@@ -38,6 +40,8 @@ export class Session {
   queued = $state<number | null>(null); // a seed to use at the next Play (shared link, saved tune)
 
   notes: NoteSeen[] = []; // for the visual; read and drained by the stage
+  roll: NoteRolled[] = []; // the last few seconds and what is queued
+  #heardPlayer: any = null;
 
   #audio: Audio_ | null = null;
   #players: any[] = [];
@@ -117,6 +121,8 @@ export class Session {
     this.#players = [];
     this.#changeAt = Infinity;
     this.notes.length = 0;
+    this.roll = [];
+    this.#heardPlayer = null;
     this.playing = false;
     this.loading = "";
     this.info = {};
@@ -171,9 +177,12 @@ export class Session {
       hold: this.changeMinutes > 0,
       levels: this.settings.mix[style],
       destination: audio.music,
-      onNote: (time: number, note: any) => {
+      onNote: (time: number, note: any, sound: { from?: number; ratio: number; level: number }) => {
         this.notes.push({ time, pitch: note.pitch, instrument: note.instrument, velocity: note.velocity });
         if (this.notes.length > 1500) this.notes.splice(0, 500);
+        this.roll.push({ time, pitch: note.pitch, instrument: note.instrument, velocity: note.velocity,
+          duration: note.duration, owner: seed, ...sound });
+        if (this.roll.length > 3000) this.roll.splice(0, 1000);
       },
     } as any);
     player.style = style;
@@ -194,11 +203,15 @@ export class Session {
     this.#players = this.#players.filter(p => {
       if (p.started <= now) return true;
       p.dispose();
+      this.#forget(p.seed, now);
       return false;
     });
     // Includes one whose fade is only planned for later: it is brought forward.
     const audible = this.#players.filter(p => p.stopAt === Infinity || p.ramp.start > at);
-    for (const player of audible) player.fadeOut(at, fade.out);
+    for (const player of audible) {
+      player.fadeOut(at, fade.out);
+      this.#forget(player.seed, at + fade.out);
+    }
     const silentBy = audible.length ? at + fade.out : Math.max(at, ...this.#players.map(p => p.stopAt));
     const next = this.#player(this.#audio!.loaded!.style, seed, { startAt: silentBy + fade.pause, fadeIn: fade.in });
     this.#players.push(next);
@@ -319,6 +332,7 @@ export class Session {
     const before = this.#players.at(-2);
     if (before && newest.started > now && before.ramp.start > now) {
       newest.dispose();
+      this.#forget(newest.seed, now);
       this.#players.pop();
       before.resume();
       newest = before;
@@ -348,10 +362,24 @@ export class Session {
     const heard = [...this.#players].reverse().find(p => p.started <= now) ?? this.#players[0];
     const newest = this.#players.at(-1);
     this.info = heard.info();
+    this.#heardPlayer = heard;
+    this.roll = this.roll.filter(n => n.time + n.duration > now - 12);
     if (this.now?.seed !== heard.seed || this.now?.style !== heard.style) this.#heard(heard);
     this.changing = heard !== newest || heard.stopAt !== Infinity || now < heard.started;
     this.nextIn = this.changeMinutes && !this.changing ? this.#changeAt + AUTO.out - now : null;
     this.#timers(audio);
+  }
+
+  // Drop queued notes of a tune that will no longer sound after `after`.
+  #forget(owner: number, after: number) {
+    this.roll = this.roll.filter(n => n.owner !== owner || n.time <= after);
+  }
+
+  // The bar being heard now, with the composer's own account of it.
+  heardBar(): { bar: any; start: number; seed: number; style: string } | null {
+    const player = this.#heardPlayer, bar = player?.history[0];
+    if (!bar) return null;
+    return { bar, start: player.started + bar.start, seed: player.seed, style: player.style };
   }
 
   #heard(player: any) {

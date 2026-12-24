@@ -46,7 +46,7 @@ export class Random {
 
 export const stream = (seed, name) => new Random(`${seed}:${name}`);
 
-// Voss-McCartney: row k is redrawn every 2^k steps.
+// Voss-McCartney: row k is redrawn every 2^(k+1) steps.
 export class Pink {
   constructor(rng, octaves = 6) {
     this.rng = rng;
@@ -55,9 +55,10 @@ export class Pink {
   }
   next() {
     this.count++;
+    this.changed = -1; // which row was redrawn, for the live view
     const bit = 31 - Math.clz32(this.count & -this.count);
-    if (bit < this.rows.length) this.rows[bit] = this.rng.uniform(-1, 1);
+    if (bit < this.rows.length) this.rows[(this.changed = bit)] = this.rng.uniform(-1, 1);
     const total = this.rows.reduce((a, b) => a + b, 0) + this.rng.uniform(-1, 1);
-    return Math.max(-1, Math.min(1, total / (2 * Math.sqrt((this.rows.length + 1) / 3))));
+    return (this.value = Math.max(-1, Math.min(1, total / (2 * Math.sqrt((this.rows.length + 1) / 3)))));
   }
 }

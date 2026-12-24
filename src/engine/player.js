@@ -308,7 +308,7 @@ export class Player {
     const ctx = this.ctx;
     let [gain, attack, release] = VOICES[note.instrument];
     const bank = this.banks[note.instrument];
-    let sample, ratio = 1, length;
+    let sample, ratio = 1, length, from;
     if (note.instrument in KITS) {
       sample = bank[note.pitch][this.variant++ % bank[note.pitch].length];
       gain *= KITS[note.instrument][note.pitch];
@@ -318,7 +318,7 @@ export class Player {
       length = (sample.buffer.duration - sample.offset) / ratio;
       if (note.pitch === "stir") [length, attack, release] = [Math.min(length, note.duration + 0.3), 0.15, 0.3];
     } else {
-      const key = Object.keys(bank).map(Number).reduce((a, b) => (Math.abs(b - note.pitch) < Math.abs(a - note.pitch) ? b : a));
+      const key = (from = Object.keys(bank).map(Number).reduce((a, b) => (Math.abs(b - note.pitch) < Math.abs(a - note.pitch) ? b : a)));
       sample = bank[key].reduce((a, b) => (Math.abs(b.layer - note.velocity) < Math.abs(a.layer - note.velocity) ? b : a));
       ratio = 2 ** ((note.pitch - key + sample.cents / 100) / 12);
       length = Math.min(note.duration + release, (sample.buffer.duration - sample.offset) / ratio);
@@ -341,7 +341,7 @@ export class Player {
     source.onended = () => envelope.disconnect();
     source.start(when, sample.offset);
     source.stop(when + length + 0.02);
-    this.onNote?.(when, note);
+    this.onNote?.(when, note, { from, ratio, level });
     if (note.pitch === "boom")
       for (const duck of this.ducks) {
         duck.setTargetAtTime(1 - DUCK, when, 0.004);

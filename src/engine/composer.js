@@ -158,7 +158,8 @@ export class Composer {
         barEvents.push(...this.shade(line, energy, phrase));
       }
       events.push(barEvents);
-      infos.push({ chord: [this.root, this.mode, degree], key: this.keyName(), melody: line.map(e => [e.pos, e.pitch]) });
+      infos.push({ chord: [this.root, this.mode, degree], key: this.keyName(), melody: line.map(e => [e.pos, e.pitch]),
+        motif: silent.has(phrase) ? null : motif, form, phrase, progression: degrees, at: bar, density });
     });
     return [events, infos];
   }
@@ -172,6 +173,7 @@ export class Composer {
   }
 
   melodyLine(motif, pcs, centre, phraseEnd, final) {
+    this.motifUsed = motif;
     const [low, high] = this.voice.range;
     const { bar, strong } = this.style;
     const scale = T.scaleNotes(this.root, this.mode, low, high);
@@ -232,7 +234,21 @@ export class Composer {
     });
     const duration = this.style.bar * step;
     this.time += duration;
+    info.live = this.probe(info);
     return { start, duration, notes, signature: this.signature(events, info), info };
+  }
+
+  // What the generators held when this bar was written. Only reads; changes nothing.
+  probe(info) {
+    const pinks = { ...this.drift, melody: this.line, touch: this.touch };
+    const motif = "motif" in info ? info.motif : this.motifUsed;
+    this.motifUsed = null;
+    return {
+      motif: motif?.map(b => ({ ...b })) ?? null,
+      pinks: Object.entries(pinks).filter(([, p]) => p.value !== undefined)
+        .map(([name, p]) => ({ name, value: p.value, rows: [...p.rows], changed: p.changed })),
+      remembered: this.seen.size,
+    };
   }
 
   // ---------------------------------------------------------------- ambient loops
@@ -282,8 +298,10 @@ export class Composer {
       const notes = pending.filter(n => n.time < end).sort((a, b) => a.time - b.time);
       pending = pending.filter(n => n.time >= end);
       const signature = notes.map(n => `${n.instrument}.${Math.round((n.time - this.time) * 4)}.${n.pitch}`).join(",");
-      yield { start: this.time, duration: LOOP_TILE, notes, signature,
-        info: { key: this.keyName(), energy, chord: [this.root, this.mode, 0] } };
+      const info = { key: this.keyName(), energy, chord: [this.root, this.mode, 0],
+        loops: loops.map(l => ({ instrument: l.instrument, period: l.period, next: l.next - this.time, notes: l.phrase.map(n => n.pitch) })) };
+      info.live = this.probe(info);
+      yield { start: this.time, duration: LOOP_TILE, notes, signature, info };
       this.time = end;
     }
   }

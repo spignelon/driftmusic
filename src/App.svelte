@@ -9,6 +9,7 @@
   import Saved from "./components/Saved.svelte";
   import Settings from "./components/Settings.svelte";
   import Icon from "./components/Icon.svelte";
+  import Live from "./components/Live.svelte";
 
   const TABS = [
     { id: "mixer", label: "Mixer", view: Mixer },
@@ -18,6 +19,7 @@
   ];
   let tab = $state("mixer");
   let open = $state(false); // only matters where the panel is a sheet or drawer
+  let live = $state(false); // the composing view instead of the player
   const View = $derived(TABS.find(t => t.id === tab)!.view);
 
   function show(id: string) {
@@ -27,7 +29,7 @@
 
   function keys(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "Escape") return void (open = false);
+    if (event.key === "Escape") return void (open ? (open = false) : (live = false));
     const on = event.target as HTMLElement;
     if (on.matches("input, select, textarea")) return;
     const key = event.key.toLowerCase();
@@ -36,6 +38,7 @@
       session.toggle();
     } else if (key === "n") session.changeTune();
     else if (key === "s") session.toggleSaved();
+    else if (key === "l") live = !live;
     else if (key === "arrowup") session.setVolume(session.settings.volume + 0.05);
     else if (key === "arrowdown") session.setVolume(session.settings.volume - 0.05);
     else return;
@@ -67,6 +70,9 @@
       <img src="/icon.svg" alt="" width="30" height="30" /> <span>driftmusic</span>
     </a>
     <nav aria-label="Panels">
+      <button aria-pressed={live} onclick={() => ((live = !live), (open = false))}>
+        <Icon name="live" size={18} /> <span>Live score</span>
+      </button>
       {#each TABS as { id, label } (id)}
         <button aria-expanded={open && tab === id} aria-controls="panel" onclick={() => show(id)}>
           <Icon name={id} size={18} /> <span>{label}</span>
@@ -76,8 +82,12 @@
   </header>
 
   <main>
-    <div class="library"><StylePicker /></div>
-    <div class="centre"><Hero /></div>
+    {#if live}
+      <div class="score"><Live onclose={() => (live = false)} /></div>
+    {:else}
+      <div class="library"><StylePicker /></div>
+      <div class="centre"><Hero /></div>
+    {/if}
     <aside id="panel" class={{ open }} aria-label="Panel">
       <div class="tabs">
         <div class="segmented" role="tablist">
@@ -109,6 +119,7 @@
   main { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); min-height: 0; position: relative; }
   .library { overflow-y: auto; padding: 10px 14px 24px 18px; scrollbar-width: thin; }
   .centre { overflow-y: auto; padding: 12px 20px; }
+  .score { grid-column: 1 / -1; overflow-y: auto; padding: 8px 18px 24px; min-width: 0; }
 
   aside {
     position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; width: min(380px, 100%);
@@ -128,7 +139,8 @@
 
   /* Wide screens: the panel is always there, so the header buttons are not needed. */
   @media (min-width: 1200px) and (min-height: 501px) {
-    nav, .close, .scrim { display: none; }
+    nav button[aria-controls], .close, .scrim { display: none; }
+    .score { grid-column: 1 / 3; }
     main { grid-template-columns: minmax(320px, 380px) minmax(0, 1fr) 360px; }
     aside { position: static; width: auto; min-height: 0; transform: none; visibility: visible; background: var(--surface); transition: none; }
   }
@@ -146,11 +158,12 @@
     main { display: flex; flex-direction: column; }
     .library { order: 2; overflow: visible; padding: 18px 12px; }
     .centre { overflow: visible; padding: 14px 16px 4px; }
+    .score { overflow: visible; padding: 6px 10px 18px; }
     .player { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; background: var(--bg); }
     aside { top: auto; left: 0; width: auto; height: min(78dvh, 640px); border-left: 0; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; transform: translateY(105%); }
     aside.open { transform: none; }
   }
-  @media (max-width: 359px) {
+  @media (max-width: 419px) {
     .logo span { display: none; }
   }
 </style>

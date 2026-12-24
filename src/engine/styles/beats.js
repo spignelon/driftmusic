@@ -89,6 +89,7 @@ function* lofi(c) {
         else if (section === "verse" && i % 4 === 3) idea = motif(0.2, 0.35);
         if (idea) events.push(...play(idea, pcs));
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
+          progression: chords.map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
         yield c.timedBar(events, info, 60 / tempo / 4);
       }
@@ -164,7 +165,8 @@ function* jazz(c) {
         if (idea) events.push(...leadLine(c, idea, pcs, "piano", { centre: 74, velocity: c.velocity(0.5 + 0.15 * energy),
           resolve: i % 4 === 3 || (section === "head" && i % 2 === 1) }));
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
-          track: number, identity, section, place: place++, left: closing ? length - i : undefined, melody: melodyOf(events) };
+          track: number, identity, section, place: place++,
+          progression: ending ? [0] : progression.map(x => x.degree), at: ending ? 0 : i % 8, left: closing ? length - i : undefined, melody: melodyOf(events) };
         yield c.timedBar(events, info, 60 / tempo / 4);
       }
     }
@@ -215,6 +217,7 @@ function* synthwave(c) {
         else if (section === "break" || (section === "verse" && i % 4 >= 2)) idea = i % 2 ? G.answer(c.ideas, second) : second;
         if (idea) events.push(...leadLine(c, idea, pcs, "synlead", { centre: 74, velocity: 0.5, resolve: i % 4 === 3 }));
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
+          progression: (section === "chorus" ? chorus : verse).map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
         yield c.timedBar(events, info, 60 / tempo / 4);
       }
@@ -258,6 +261,7 @@ function* chiptune(c) {
         const idea = i % 2 ? G.answer(c.ideas, motif) : i % 4 === 2 ? G.vary(c.ideas, motif, G.GENTLE) : motif;
         events.push(...leadLine(c, idea, pcs, "square", { centre: 77, velocity: 0.5, resolve: i % 4 === 3 }));
         const info = { chord: [c.root, c.mode, degree], key: c.keyName(), tempo: Math.round(tempo), energy,
+          progression: chords.map(x => x.degree), at: i % 4,
           track: number, identity, section, left: closing ? length - i : undefined, melody: melodyOf(events) };
         yield c.timedBar(events, info, 60 / tempo / 4);
       }
