@@ -26,8 +26,8 @@
       aria-pressed={session.isSaved} aria-label={session.isSaved ? "Remove from saved" : "Save this tune"} title="Save (S)">
       <Icon name="heart" filled={session.isSaved} />
     </button>
-    <button class="icon play primary" onclick={() => session.toggle()} aria-label={session.playing ? "Stop" : "Play"} title="Play or stop (Space)">
-      <Icon name={session.playing ? "stop" : "play"} size={24} />
+    <button class="icon play primary" onclick={() => session.toggle()} aria-label={session.sounding ? "Stop" : "Play"} title="Play or stop (Space)">
+      <Icon name={session.sounding ? "stop" : "play"} size={24} />
     </button>
     <button class="change" onclick={() => session.changeTune()} title="Change tune (N)">
       <Icon name="next" /> <span>Change tune</span>
