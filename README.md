@@ -11,6 +11,8 @@ mathematics and probability. No AI.
 
 ### [▶ Listen now at music.ujjawalsaini.com](https://music.ujjawalsaini.com)
 
+[Install it on Android and play offline](#install-it-on-android-and-play-offline)
+
 </div>
 
 Press play and Drift Music starts writing: a chord, a rhythm, a melody, a player's touch, bar after
@@ -78,10 +80,36 @@ and probabilities behind the bar you are hearing.
 | **World** | Indian classical, with real raga rules |
 
 You also get three intensities, automatic tune changes, a mixer for every instrument, rain, vinyl,
-waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites. It installs on phones and
-computers, keeps playing with the screen off, and works without internet: **Settings → Download for
-offline** saves every style (about 25 MB), and later adds
-new sounds by itself.
+waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites.
+
+## Install it on Android, and play offline
+
+Drift Music installs straight from the browser. No app store, no account.
+
+**Install the app**
+
+1. Open [music.ujjawalsaini.com](https://music.ujjawalsaini.com) in Chrome.
+2. Tap the **⋮** menu, then **Add to Home screen** (some versions say **Install app**).
+3. Tap **Install**, and open Drift Music from its new icon.
+
+**Save all the sounds**, for flights, trains and anywhere without internet
+
+1. In the app, tap the gear icon to open **Settings**.
+2. Tap **Download for offline** (about 25 MB).
+3. Wait for **✓ Every style is saved**. All 20 styles now play without internet.
+
+If the download is cut off, it carries on by itself the next time you open the app online.
+
+**Good to know**
+
+- **Screen off:** the music keeps playing, with pause and next tune on the lock screen.
+- **Updates:** the app updates itself when it is open and online. Sounds added by an update are
+  saved too, once you have used Download for offline.
+- **If the music stops in the background:** some phones close background apps strictly. In Android's
+  settings, set Chrome's battery use to **Unrestricted**.
+
+On a computer, Chrome and Edge offer to install it from the address bar, and the same download
+button is under **Settings**.
 
 ## The research behind it
 
