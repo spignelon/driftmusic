@@ -69,6 +69,7 @@
     <a class="logo" href="/" aria-label="Drift Music">
       <img src="/icon.svg" alt="" width="30" height="30" /> <span>Drift Music</span>
     </a>
+    <p class="tagline">Original music, composed live by your device’s randomness and maths</p>
     <nav aria-label="Panels">
       <button aria-pressed={live} onclick={() => ((live = !live), (open = false))}>
         <Icon name="live" size={18} /> <span>Live score</span>
@@ -111,8 +112,9 @@
   :global([data-theme="light"]) .app { --accent: hsl(var(--hue) 62% 40%); --accent-soft: hsl(var(--hue) 70% 50% / 0.13); }
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px max(18px, env(safe-area-inset-right)) 6px max(18px, env(safe-area-inset-left)); }
-  .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
-  nav { display: flex; gap: 6px; }
+  .logo { flex: none; display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+  .tagline { margin: 0 auto 0 0; padding-left: 12px; border-left: 1px solid var(--soft); color: var(--soft); font-size: 14px; line-height: 1.3; }
+  nav { flex: none; display: flex; gap: 6px; }
   nav button { display: inline-flex; align-items: center; gap: 7px; }
   nav button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 
@@ -146,6 +148,15 @@
   }
   @media (min-width: 1900px) {
     main { grid-template-columns: 560px minmax(0, 1fr) 420px; }
+  }
+
+  /* No room beside the buttons: the line moves below the name. */
+  @media (max-width: 1199px) {
+    header { flex-wrap: wrap; row-gap: 4px; }
+    .tagline { order: 3; width: 100%; padding-left: 0; border-left: 0; font-size: 13px; }
+  }
+  @media (max-height: 500px) and (max-width: 1199px) {
+    .tagline { display: none; }
   }
 
   /* Phones: one scrolling page, player fixed at the bottom, panels as bottom sheets. */

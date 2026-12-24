@@ -1,6 +1,9 @@
 # Drift Music
 
-**Endless music that composes itself in your browser, from mathematics and probability. No AI.**
+**Music that didn't exist until you pressed play.**
+
+An original composition, written live on your device from its own randomness, mathematics and
+probability. No AI.
 
 ### [▶ Listen now at music.ujjawalsaini.com](https://music.ujjawalsaini.com)
 
