@@ -6,9 +6,6 @@ import { BY_ID, CHANGE_MINUTES } from "./catalog";
 import { load, save, type Tune } from "./storage";
 import { fromHash, toHash } from "./share";
 
-interface Fade { out: number; pause: number; in: number }
-const AUTO: Fade = { out: FADE, pause: PAUSE, in: FADE };
-const MANUAL: Fade = { out: 3, pause: 0.5, in: 3 };
 const SLEEP_FADE = 60;
 
 export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
@@ -192,11 +189,11 @@ export class Session {
   // When the newest tune should start fading, if tunes change on a timer.
   #plan(player: any) {
     const minutes = this.changeMinutes;
-    this.#changeAt = minutes ? Math.max(player.started + minutes * 60 - AUTO.out, this.time + 1) : Infinity;
+    this.#changeAt = minutes ? Math.max(player.started + minutes * 60 - FADE, this.time + 1) : Infinity;
   }
 
   // Fade whatever is playing down from `at`, then bring a new tune up.
-  #switch(seed: number, fade: Fade, at = this.time) {
+  #switch(seed: number, at = this.time) {
     const now = this.time;
     at = Math.max(at, now);
     // A tune that is still waiting to start is simply replaced.
@@ -209,11 +206,11 @@ export class Session {
     // Includes one whose fade is only planned for later: it is brought forward.
     const audible = this.#players.filter(p => p.stopAt === Infinity || p.ramp.start > at);
     for (const player of audible) {
-      player.fadeOut(at, fade.out);
-      this.#forget(player.seed, at + fade.out);
+      player.fadeOut(at, FADE);
+      this.#forget(player.seed, at + FADE);
     }
-    const silentBy = audible.length ? at + fade.out : Math.max(at, ...this.#players.map(p => p.stopAt));
-    const next = this.#player(this.#audio!.loaded!.style, seed, { startAt: silentBy + fade.pause, fadeIn: fade.in });
+    const silentBy = audible.length ? at + FADE : Math.max(at, ...this.#players.map(p => p.stopAt));
+    const next = this.#player(this.#audio!.loaded!.style, seed, { startAt: silentBy + PAUSE, fadeIn: FADE });
     this.#players.push(next);
     this.#plan(next);
     this.tick();
@@ -222,7 +219,7 @@ export class Session {
   changeTune() {
     if (!this.playing) return void this.start();
     if (!this.#players.length) return; // still loading
-    this.#switch(newSeed(), MANUAL);
+    this.#switch(newSeed());
   }
 
   async selectStyle(id: string) {
@@ -251,7 +248,7 @@ export class Session {
       const banks = await this.#load(audio, style, mine);
       if (mine !== this.#generation) return;
       audio.loaded = { style, banks };
-      this.#switch(seed, MANUAL);
+      this.#switch(seed);
     } catch (error) {
       if (mine !== this.#generation) return;
       this.settings.style = previous;
@@ -350,7 +347,7 @@ export class Session {
     if (now + ahead >= this.#changeAt) {
       const at = this.#changeAt;
       this.#changeAt = Infinity;
-      this.#switch(newSeed(), AUTO, at);
+      this.#switch(newSeed(), at);
       return;
     }
     for (const player of this.#players) player.fill(ahead);
@@ -366,7 +363,7 @@ export class Session {
     this.roll = this.roll.filter(n => n.time + n.duration > now - 12);
     if (this.now?.seed !== heard.seed || this.now?.style !== heard.style) this.#heard(heard);
     this.changing = heard !== newest || heard.stopAt !== Infinity || now < heard.started;
-    this.nextIn = this.changeMinutes && !this.changing ? this.#changeAt + AUTO.out - now : null;
+    this.nextIn = this.changeMinutes && !this.changing ? this.#changeAt + FADE - now : null;
     this.#timers(audio);
   }
 
