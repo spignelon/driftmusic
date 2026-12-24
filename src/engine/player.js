@@ -31,6 +31,7 @@ const KITS = {
 };
 const DRUM_PAN = { hat: 0.3, hat_open: 0.3, rim: -0.1, ride: 0.3, chick: -0.25 };
 const DUCK = 0.4;
+const SOFTENED = new Set(["piano", "epiano", "guitar"]);
 
 // Transitions. Ramps are exponential, so they sound even to the ear.
 export const FADE = 8; // seconds down, and again up, when a tune changes by itself
@@ -149,6 +150,8 @@ export class Player {
     this.stopAt = Infinity;
 
     const mix = node(ctx, "Gain");
+    this.soft = fx.soft; // darken keyboard notes played gently
+    this.duck = fx.duck ?? DUCK;
     // Music and drums have separate paths so the music can dip under the kick.
     this.ducks = [];
     const path = ducked => {
@@ -337,14 +340,17 @@ export class Player {
     envelope.gain.linearRampToValueAtTime(level, when + attack);
     envelope.gain.setValueAtTime(level, when + length - release);
     envelope.gain.linearRampToValueAtTime(0, when + length);
-    chain(source, envelope, this.channels[note.instrument](note.pitch));
+    let head = source;
+    if (this.soft && SOFTENED.has(note.instrument)) // brighter only when played harder
+      head = chain(source, node(ctx, "BiquadFilter", { type: "lowpass", frequency: 700 + 5000 * note.velocity ** 2, Q: -3 }));
+    chain(head, envelope, this.channels[note.instrument](note.pitch));
     source.onended = () => envelope.disconnect();
     source.start(when, sample.offset);
     source.stop(when + length + 0.02);
     this.onNote?.(when, note, { from, ratio, level });
     if (note.pitch === "boom")
       for (const duck of this.ducks) {
-        duck.setTargetAtTime(1 - DUCK, when, 0.004);
+        duck.setTargetAtTime(1 - this.duck, when, 0.004);
         duck.setTargetAtTime(1, when + 0.015, 0.16);
       }
   }

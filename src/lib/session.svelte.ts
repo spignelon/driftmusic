@@ -54,12 +54,12 @@ export class Session {
   #sleepFading = false;
   #phaseEnd = 0;
 
-  get style() { return BY_ID[this.settings.style] ?? BY_ID.lofi; }
+  get style() { return BY_ID[this.settings.style] ?? BY_ID.piano; }
   get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] ?? 0; }
   get time() { return this.#audio?.ctx.currentTime ?? 0; }
 
   constructor() {
-    if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "lofi";
+    if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "piano";
     this.openLink(location.hash);
   }
 

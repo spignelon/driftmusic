@@ -142,7 +142,8 @@ semitones: {(MODES as any)[info.chord[1]].join(" ")}</pre>
               {/each}
             </ul>
           {/if}
-          <p class="muted">Each chord then takes the closest voicing to the one before, so the parts move smoothly.</p>
+          {#if info.borrowed}<p><strong>Borrowed chord:</strong> this one comes from the parallel key, for a moment of surprise.</p>{/if}
+          <p class="muted">Each chord then takes a voicing close to the one before, so the parts move smoothly.</p>
         </section>
       {/if}
 
@@ -159,10 +160,14 @@ k = {motif.length} hits, n = {style.bar / style.grid} slots of {style.grid} sixt
         </section>
 
         <section class="card">
-          <h2>Melody <span class="tag">1/f contour on the scale</span></h2>
-          <pre>step = round(5 · pink)
-note = scale[anchor + step]
-strong beats and long notes → nearest chord tone</pre>
+          <h2>Melody <span class="tag">probability over the scale</span></h2>
+          <pre>outline = round(5 · pink)   (the motif)
+score(note) = range × closeness × key × outline
+range     = exp(−(note − centre)² / 58)
+closeness = exp(−(note − last)² / 14.4)
+strong beats and long notes: chord tones only</pre>
+          <p class="muted">The best score wins, with a little chance added. Range, closeness and key follow David Temperley’s
+            model of melody. Standing on the same note scores badly.</p>
           <table>
             <thead><tr><th>Beat</th><th>Step</th><th>Note</th><th>Hz</th></tr></thead>
             <tbody>
@@ -180,6 +185,15 @@ strong beats and long notes → nearest chord tone</pre>
         <section class="card">
           <h2>Melody</h2>
           <p>A rest: this phrase is left to the accompaniment, so the tune can breathe.</p>
+        </section>
+      {/if}
+
+      {#if info.texture}
+        <section class="card">
+          <h2>Accompaniment <span class="tag">syncopation</span></h2>
+          <p>{#if info.band}Band for this track: <strong>{info.band}</strong>. {/if}This phrase is played <strong>{info.texture}</strong>.</p>
+          <p class="muted">Four bars are planned at a time from small rhythm cells. A rhythm is kept only if it is neither too plain nor
+            too busy, and never twice running. Each chord is re-spaced every time, and the part thins out under a busy tune.</p>
         </section>
       {/if}
 
@@ -239,7 +253,9 @@ strong beats and long notes → nearest chord tone</pre>
           <pre>time = loop start + note offset + |N(0, 20 ms)|</pre>
         {:else}
           <pre>one step = {kind === "raga" ? "a raga pulse" : "60 / tempo / 4"} = {(step * 1000).toFixed(0)} ms
-time = bar start + position × step + N(0, 6 ms){style.swing !== 0.5 ? `\nswing: off-beats delayed by (${style.swing} − 0.5) × 4 steps` : ""}
+time = bar start + position × step + N(0, 6 ms){(info.swing ?? style.swing) !== 0.5
+  ? `\nswing: off-beats delayed by (${(info.swing ?? style.swing).toFixed(2)} − 0.5) × 4 steps\nsoloist: on-beats late by 9% of a beat`
+  : "\nsoloist: 14 ms ahead of the accompaniment"}
 loudness follows its own 1/f noise</pre>
         {/if}
         <p class="muted">Tiny random delays and changes of touch keep it from sounding like a machine.</p>

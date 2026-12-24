@@ -5,6 +5,8 @@ musical rules. No AI model, no server, no account.
 
 ![driftmusic playing lofi beats](docs/screenshot.png)
 
+The melody, accompaniment and timing rules draw on published research: see [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ## What it does
 
 - **20 styles:** ambient, sleep, deep focus, music box, meditation, solo piano,
