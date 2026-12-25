@@ -11,6 +11,9 @@ import { shell } from "./shell";
 const SLEEP_FADE = 60;
 const NOT_SAVED = "You are offline and this style is not saved yet. Online, use Settings, Download for offline.";
 
+// Seconds of music to have queued while on screen, and how much that may grow at one tick.
+const SOON = 4, STEP = 2;
+
 export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
 // For the live view: also how long it lasts and how the recording was bent to make it.
 export interface NoteRolled extends NoteSeen { duration: number; from?: number; ratio: number; level: number; owner: number }
@@ -376,14 +379,19 @@ export class Session {
     const audio = this.#audio;
     if (!audio || !this.#players.length || this.paused) return;
     // Hidden pages get slow timers, so queue much further ahead then.
-    const ahead = document.hidden ? 30 : 4, now = audio.ctx.currentTime;
+    const ahead = document.hidden ? 30 : SOON, now = audio.ctx.currentTime;
     if (now + ahead >= this.#changeAt) {
       const at = this.#changeAt;
       this.#changeAt = Infinity;
       this.#switch(newSeed(), at);
       return;
     }
-    for (const player of this.#players) player.fill(ahead);
+    // Build that up a little at each tick. All at once is a burst of work just as a phone slows
+    // an app down on minimising it, and the sound crackles.
+    for (const player of this.#players) {
+      player.ahead = Math.min(ahead, (player.ahead ?? SOON) + STEP);
+      player.fill(player.ahead);
+    }
     this.#players = this.#players.filter((p, i) => {
       if (i === this.#players.length - 1 || now <= p.stopAt) return true;
       p.dispose();

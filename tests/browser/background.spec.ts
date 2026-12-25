@@ -135,3 +135,28 @@ test("the pause button keeps the tune; Stop ends it", async ({ page, isMobile })
   await play(page);
   expect(await tune(page)).not.toBe(first);
 });
+
+test("in the background the queue grows gradually, not all at once", async ({ page }) => {
+  await page.addInitScript(() => {
+    const leads: number[] = ((window as any).leads = []);
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest: number[]) {
+      leads.push(when - this.context.currentTime);
+      start.call(this, when, ...rest);
+    };
+  });
+  await page.goto("/");
+  await play(page);
+  await page.waitForTimeout(2000);
+  const atOnce = await page.evaluate(() => {
+    const leads: number[] = (window as any).leads;
+    leads.length = 0;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    return { notes: leads.length, furthest: Math.max(0, ...leads) };
+  });
+  console.log("queued at the moment of hiding", JSON.stringify(atOnce));
+  expect(atOnce.furthest).toBeLessThan(14);
+  await expect.poll(() => page.evaluate(() => Math.max(0, ...(window as any).leads)), { timeout: 20_000 }).toBeGreaterThan(24);
+});
+
