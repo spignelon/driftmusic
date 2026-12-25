@@ -95,6 +95,26 @@ Papers and books are listed, not included: several are under copyright.
 - Took: harder strikes sound brighter. The slope, about 14 dB, was measured on our own recordings. `player.js`
 - Not needed: modelled beating and decay, which real recordings already have.
 
+## Birdsong
+
+The birds are calculated, not recorded: loose imitations of seven garden birds. All exact pitches, lengths and loudnesses are our choice, kept near what these sources describe. `birds.js`
+
+**F. Simpson. Sonograms of the [blackbird](https://fssbirding.org.uk/blackbirdsonogram.htm), [chaffinch](https://fssbirding.org.uk/chaffinchsonogram.htm), [song thrush](https://fssbirding.org.uk/songthrushsonogram.htm) and [robin](https://fssbirding.org.uk/robinsonogram.htm).** Web pages. Read: the text beside the sonograms.
+- Took: a chaffinch sings two or three trills and a flourish in 2 to 3 seconds, and the same song several times before the next.
+- Took: a song thrush says each motif two to four times, a robin alternates high and low, and a blackbird follows fluting notes with a high twitter.
+
+**E. Nemeth et al. Bird song and anthropogenic noise: vocal constraints may explain why birds sing higher-frequency songs in cities. *Proc. R. Soc. B* 280, 2013.** [doi](https://doi.org/10.1098/rspb.2012.2798). Read: parts.
+- Took: a blackbird sings its higher notes louder.
+
+**N. Kalb et al. Analyzing the acoustic parameters of bird vocalizations and their perceived pleasantness by humans. *Frontiers in Bird Science* 5, 2026.** [doi](https://doi.org/10.3389/fbirs.2026.1794594). Read: selected passages.
+- Took: higher, narrower and moderately loud calls are rated more pleasant, so no low calls such as doves.
+
+**Y. Sanz Perl et al. Reconstruction of physiological instructions from Zebra finch song. *Physical Review E* 84, 2011.** [doi](https://doi.org/10.1103/PhysRevE.84.051909). Read: selected passages.
+- Took: a little noise in the muscles' control made a synthetic song sound better, so every whistle wavers slightly.
+
+**Terrade et al. [Nonlinear phenomena make animal calls alarming for human listeners](https://doaj.org/article/0b8ae3b0b6744ec2a35ea91b005cbafb). 2025.** Read: a search summary only.
+- Background for leaving out rough, buzzing notes.
+
 ## Looked at, nothing taken directly
 
 - G. Madison, G. Schiölde. [Repeated listening increases the liking for music regardless of its complexity](https://pmc.ncbi.nlm.nih.gov/articles/PMC5374342). 2017.

@@ -52,7 +52,7 @@ const INSTRUMENTS: Record<string, string> = {
 export const instrumentName = (id: string) => INSTRUMENTS[id] ?? id;
 
 export const AMBIENCE_NAMES: Record<string, string> = {
-  rain: "Rain", vinyl: "Vinyl crackle", waves: "Ocean waves", wind: "Wind", fire: "Fireplace",
+  rain: "Rain", vinyl: "Vinyl crackle", waves: "Ocean waves", wind: "Wind", fire: "Fireplace", birds: "Birds",
 };
 
 export const CHANGE_MINUTES = [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 45, 60]; // 0 is Auto
