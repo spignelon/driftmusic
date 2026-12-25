@@ -126,6 +126,14 @@ test("tension is distance on the circle of fifths, and low chords have room", ()
 });
 
 test("each rule can be left out", () => {
-  for (const rule of ["profile", "inertia", "themes", "cadence", "expression", "voicing"])
-    assert.notDeepEqual(take("elpiano", 5, 80), take("elpiano", 5, 80, [rule]), rule);
+  for (const rule of ["profile", "inertia", "themes", "cadence", "expression", "voicing", "landing", "weight", "runs"])
+    assert.notDeepEqual(take("elpiano", 5, 240), take("elpiano", 5, 240, [rule]), rule);
+});
+
+test("the tune comes to rest on a strong beat at the end of a section", () => {
+  for (const name of ["piano", "nocturne", "sonata", "waltz", "elpiano"]) {
+    const ends = take(name, 5, 240).filter(bar => bar.info.at === 7 && bar.info.melody.length);
+    assert.ok(ends.length > 5, name);
+    for (const { info } of ends) assert.equal(info.melody.at(-1)[0] % STYLES[name].strong, 0, name);
+  }
 });

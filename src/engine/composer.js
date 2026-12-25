@@ -39,6 +39,8 @@ export class Composer {
     this.wander = 0;
     this.touches = rng("ornaments");
     this.leap = 0;
+    this.run = 0; // small steps taken in a row in one direction
+    this.phrasing = rng("phrasing"); // where phrases land, which notes are long, which runs go on
     this.root = this.rng.below(12);
     this.mode = this.rng.choice(this.style.modes);
     this.baseTempo = this.rng.uniform(...this.style.tempo);
@@ -177,6 +179,8 @@ export class Composer {
     const [low, high] = this.voice.range;
     const centre = (low + high) / 2 + register * 5 + movement.register;
     const slots = { A: this.pickMotif(density), B: this.pickMotif(Math.min(1, density * 1.2)) };
+    if (!this.without.has("weight"))
+      for (const slot of ["A", "B"]) slots[slot] = G.weigh(this.phrasing, slots[slot], style.strong, style.grid);
     const form = G.chooseForm(rng);
     const silent = new Set(T.range(0, 4).filter(() => rng.random() < 0.35 * (1 - energy)));
     const stringPattern = rng.below(4);
@@ -194,10 +198,12 @@ export class Composer {
       // A' restates the motif (only its answer differs); A'' is gently varied.
       if (label.endsWith("''")) motif = G.vary(stream(this.seed, `v${this.section}:${label}`), motif, G.GENTLE, style.bar);
       if (bar % 2 === 1) motif = G.answer(this.ideas, motif);
+      const landing = this.landing(bar);
+      if (landing !== null) motif = G.land(motif, landing, style.bar);
       let line = [];
       const middle = centre + [0, 2, 5, -1][phrase];
       if (recalled) line = recalled[bar];
-      else if (!silent.has(phrase)) line = this.melodyLine(motif, pcs, middle, bar % 2 === 1, bar === SECTION_BARS - 1);
+      else if (!silent.has(phrase)) line = this.melodyLine(motif, pcs, middle, bar % 2 === 1, final, landing !== null, true);
       tune.push(line);
       if (!this.without.has("expression")) line = punctuate(line);
       barEvents.push(...this.shade(line, energy, phrase));
@@ -239,7 +245,18 @@ export class Composer {
     return motif;
   }
 
-  melodyLine(motif, pcs, centre, phraseEnd, final) {
+  // Where in this bar the tune comes to rest, if it does. A section always ends on a strong
+  // beat; its middle often does, and the other phrases are mostly left open.
+  landing(bar) {
+    if (this.without.has("landing") || bar % 2 === 0) return null;
+    const { strong, bar: length } = this.style, late = length > strong ? strong : 0;
+    const [often, early] = [this.phrasing.random(), this.phrasing.random()];
+    if (often >= [0.25, 0.6, 0.25, 1][(bar - 1) / 2]) return null;
+    return early < 0.3 ? 0 : late;
+  }
+
+  // `lands`: the last note is a landing. `runs`: small steps may carry on by themselves.
+  melodyLine(motif, pcs, centre, phraseEnd, final, lands = false, runs = false) {
     this.motifUsed = motif;
     const [low, high] = this.voice.range;
     const { bar, strong } = this.style;
@@ -247,19 +264,32 @@ export class Composer {
     const tones = pcs.slice(0, 4);
     const chord = scale.filter(n => tones.includes(n % 12));
     const degreeOf = pitch => T.MODES[this.mode].indexOf((pitch - this.root + 120) % 12);
+    // A section ends on the home note if the chord has it, otherwise on the chord's root.
+    const home = lands && final ? [pcs.includes(this.root) ? this.root : pcs[0]] : null;
+    const goal = home && T.nearest(scale.filter(n => home.includes(n % 12)), ((this.lastMelody ?? centre) + centre) / 2);
     return motif.map((beat, i) => {
       const onBeat = beat.pos % strong === 0 || beat.length >= 6;
       // The first note of a bar moves from the last one by as much as the motif starts high or low.
-      const step = i ? beat.step - motif[i - 1].step : Math.max(-2, Math.min(2, beat.step));
+      let step = i ? beat.step - motif[i - 1].step : Math.max(-2, Math.min(2, beat.step));
+      // A run of small steps goes on seven times in ten, up to four in a row (after Narmour, in
+      // Brown and others 2015), unless the motif itself turns sharply here.
+      if (runs && !this.without.has("runs")) {
+        const goesOn = this.phrasing.random() < 0.7;
+        if (goesOn && this.run > 0 && this.run < 4 && Math.abs(step) <= 1) step = Math.sign(this.leap);
+      }
       let pitch = pickNote(this.pick, { scale, chord, degreeOf, mode: this.mode, centre,
-        previous: this.lastMelody, leap: this.leap, step, strong: onBeat, without: this.without });
+        previous: this.lastMelody, leap: this.leap, step, strong: onBeat, without: this.without,
+        goal: i === motif.length - 2 ? goal : null });
       let length = beat.length;
       if (phraseEnd && i === motif.length - 1) { // resolve
         const rest = pcs.slice(0, final ? 2 : 3);
-        pitch = T.nearest(chord.filter(n => rest.includes(n % 12) && n !== this.lastMelody), pitch) ?? pitch;
+        if (home) pitch = goal;
+        else pitch = T.nearest(chord.filter(n => rest.includes(n % 12) && n !== this.lastMelody), pitch) ?? pitch;
         length = Math.max(length, bar - beat.pos);
       }
-      this.leap = this.lastMelody === null ? 0 : pitch - this.lastMelody;
+      const leap = this.lastMelody === null ? 0 : pitch - this.lastMelody;
+      this.run = !leap || Math.abs(leap) > 4 ? 0 : leap * this.leap > 0 ? this.run + 1 : 1;
+      this.leap = leap;
       this.lastMelody = pitch;
       return ev(this.voice.lead, beat.pos, length, pitch, this.velocity(0.55 + (beat.pos % strong === 0 ? 0.08 : 0)), { lead: true });
     });

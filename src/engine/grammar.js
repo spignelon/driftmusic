@@ -68,6 +68,38 @@ export const answer = (rng, m) => {
   return [...m.slice(0, cut), ...m.slice(cut).map(b => ({ ...b, step: b.step + shift }))];
 };
 
+// Longer notes on strong beats (Brown, Gifford and Davidson 2015). A strong note may take in
+// the one after it, and a long weak note is split in return, so that the pace stays the same.
+// The rule is theirs in words; the odds are ours.
+export function weigh(rng, motif, strong, grid) {
+  const out = motif.map(b => ({ ...b }));
+  if (out[0].pos && rng.random() < 0.5) { // begin on the beat
+    out[0].length += out[0].pos;
+    out[0].pos = 0;
+  }
+  let taken = 0;
+  for (let i = 0; i + 1 < out.length; i++) {
+    if (out[i].pos % strong || out[i + 1].pos % strong === 0 || rng.random() >= 0.6) continue;
+    out[i].length += out[i + 1].length;
+    out.splice(i + 1, 1);
+    taken++;
+  }
+  for (let i = 0; i < out.length && taken; i++) {
+    const half = Math.floor(out[i].length / 2 / grid) * grid;
+    if (out[i].pos % strong === 0 || !half) continue;
+    out.splice(i + 1, 0, { pos: out[i].pos + half, length: out[i].length - half, step: out[i].step + rng.choice([-1, 1]) });
+    out[i].length = half;
+    taken--;
+    i++;
+  }
+  return out;
+}
+// The same bar, but coming to rest at `at` on one long note.
+export function land(motif, at, bar) {
+  const before = motif.filter(b => b.pos < at).map(b => ({ ...b, length: Math.min(b.length, at - b.pos) }));
+  return [...before, { pos: at, length: bar - at, step: (before.at(-1) ?? motif[0]).step }];
+}
+
 export const isClave = positions => CLAVE.some(c => positions.length >= 4 && positions.every(p => c.includes(p)));
 
 export const TRANSFORMS = [transpose, invert, reverse, rotate, thin, ornament, answer];

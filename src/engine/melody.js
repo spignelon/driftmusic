@@ -14,7 +14,7 @@ export const profile = mode => PROFILE[MINOR.has(mode) ? "minor" : "major"];
 const PLAIN = [1, 0.55, 0.85, 0.5, 0.9, 0.6, 0.45]; // before the published values were used
 
 // scale, chord: notes on offer. previous: the last note or null. step: the motif's move in scale steps.
-export function pickNote(rng, { scale, chord, degreeOf, mode, centre, previous, leap, step, strong, without }) {
+export function pickNote(rng, { scale, chord, degreeOf, mode, centre, previous, leap, step, strong, without, goal = null }) {
   const offer = strong ? chord : scale;
   const from = previous === null ? null : scale.indexOf(nearestOf(scale, previous));
   const aim = from === null ? null : scale[Math.max(0, Math.min(scale.length - 1, from + step))];
@@ -33,6 +33,8 @@ export function pickNote(rng, { scale, chord, degreeOf, mode, centre, previous, 
       // A small step tends to be followed by another the same way.
       if (!without.has("inertia") && leap && Math.abs(leap) <= 2 && Math.abs(move) <= 3 && move * leap > 0) score += 0.5;
     }
+    // Just before a landing: close to the note it will land on, but not on it.
+    if (goal !== null) score -= pitch === goal ? 6 : (pitch - goal) ** 2 / 12;
     score += 0.45 * rng.random();
     if (score > top) [best, top] = [pitch, score];
   }
