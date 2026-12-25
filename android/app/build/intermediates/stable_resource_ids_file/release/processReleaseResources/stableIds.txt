@@ -1,0 +1,15 @@
+com.ujjawalsaini.driftmusic:string/site = 0x7f040006
+com.ujjawalsaini.driftmusic:string/pause = 0x7f040004
+com.ujjawalsaini.driftmusic:string/next = 0x7f040002
+com.ujjawalsaini.driftmusic:color/dark = 0x7f010000
+com.ujjawalsaini.driftmusic:mipmap/ic_launcher = 0x7f030000
+com.ujjawalsaini.driftmusic:string/channel = 0x7f040001
+com.ujjawalsaini.driftmusic:drawable/ic_notification = 0x7f020002
+com.ujjawalsaini.driftmusic:string/play = 0x7f040005
+com.ujjawalsaini.driftmusic:string/app_name = 0x7f040000
+com.ujjawalsaini.driftmusic:string/source = 0x7f040007
+com.ujjawalsaini.driftmusic:color/light = 0x7f010001
+com.ujjawalsaini.driftmusic:drawable/ic_foreground = 0x7f020001
+com.ujjawalsaini.driftmusic:drawable/ic_background = 0x7f020000
+com.ujjawalsaini.driftmusic:style/App = 0x7f050000
+com.ujjawalsaini.driftmusic:string/old_webview = 0x7f040003

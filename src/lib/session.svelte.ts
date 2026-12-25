@@ -78,14 +78,18 @@ export class Session {
   }
 
   // ------------------------------------------------------------------ playback
-  toggle() {
-    if (this.sounding) return this.stop();
-    if (this.paused && this.queued === null) return this.resume();
-    if (this.paused) this.stop(); // a shared tune was opened meanwhile
+  toggle() { if (this.playing) this.stop(); else this.start(); }
+
+  // Unlike Stop, this keeps the tune, to carry on where it was.
+  togglePause() {
+    if (!this.playing) return;
+    if (!this.paused) return this.pause();
+    if (this.queued === null) return this.resume();
+    this.stop(); // a shared tune was opened meanwhile
     this.start();
   }
 
-  // Pausing comes from the lock screen, the headphones or a phone call. The clock of the
+  // Pausing comes from the pause button, the lock screen, the headphones or a phone call. The clock of the
   // audio stands still meanwhile, so the same tune carries on where it was.
   pause() {
     const audio = this.#audio;

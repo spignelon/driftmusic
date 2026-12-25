@@ -1,0 +1,74 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.ujjawalsaini.driftmusic"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10    <!-- No INTERNET permission: everything is inside the app. -->
+11    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+11-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:4:5-77
+11-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:4:22-74
+12    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+12-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:5:5-92
+12-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:5:22-89
+13    <uses-permission android:name="android.permission.WAKE_LOCK" />
+13-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:6:5-68
+13-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:6:22-65
+14
+15    <application
+15-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:8:5-30:19
+16        android:allowBackup="true"
+16-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:9:9-35
+17        android:appCategory="audio"
+17-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:10:9-36
+18        android:extractNativeLibs="false"
+18-->INJECTED
+19        android:icon="@mipmap/ic_launcher"
+19-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:11:9-43
+20        android:label="@string/app_name"
+20-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:12:9-41
+21        android:theme="@style/App" >
+21-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:13:9-35
+22
+23        <!-- Rebuilding the activity would end the music, so it handles every change itself. -->
+24        <activity
+24-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:15:9-25:20
+25            android:name="com.ujjawalsaini.driftmusic.MainActivity"
+25-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:16:13-41
+26            android:configChanges="colorMode|density|fontScale|fontWeightAdjustment|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
+26-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:17:13-225
+27            android:exported="true"
+27-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:18:13-36
+28            android:launchMode="singleTask"
+28-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:19:13-44
+29            android:windowSoftInputMode="adjustResize" >
+29-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:20:13-55
+30            <intent-filter>
+30-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:21:13-24:29
+31                <action android:name="android.intent.action.MAIN" />
+31-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:22:17-69
+31-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:22:25-66
+32
+33                <category android:name="android.intent.category.LAUNCHER" />
+33-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:23:17-77
+33-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:23:27-74
+34            </intent-filter>
+35        </activity>
+36
+37        <service
+37-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:26:9-29:61
+38            android:name="com.ujjawalsaini.driftmusic.PlaybackService"
+38-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:27:13-44
+39            android:exported="false"
+39-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:28:13-37
+40            android:foregroundServiceType="mediaPlayback" />
+40-->/home/byte/Projects/github/driftmusic/android/app/src/main/AndroidManifest.xml:29:13-58
+41    </application>
+42
+43</manifest>

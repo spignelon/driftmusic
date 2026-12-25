@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dark">#0A0B10</color>
+    <color name="light">#F3F2F8</color>
+    <string name="app_name">Drift Music</string>
+    <string name="channel">Playback</string>
+    <string name="next">Next tune</string>
+    <string name="old_webview">Drift Music needs a newer Android System WebView. Please update it in your app store, then open Drift Music again.</string>
+    <string name="pause">Pause</string>
+    <string name="play">Play</string>
+    <string name="site" translatable="false">https://music.ujjawalsaini.com/</string>
+    <string name="source" translatable="false">https://github.com/spignelon/driftmusic/blob/main/public</string>
+    <style name="App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dark</item>
+        <item name="android:colorPrimary">@color/dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
