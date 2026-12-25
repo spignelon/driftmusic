@@ -6,6 +6,7 @@ import { BY_ID, CHANGE_MINUTES } from "./catalog";
 import { load, save, type Tune } from "./storage";
 import { fromHash, toHash } from "./share";
 import { Keeper } from "./keeper";
+import { shell } from "./shell";
 
 const SLEEP_FADE = 60;
 const NOT_SAVED = "You are offline and this style is not saved yet. Online, use Settings, Download for offline.";
@@ -125,6 +126,7 @@ export class Session {
     this.queued = null;
     this.notice = "";
     this.playing = true;
+    this.#media();
     try {
       const audio = (this.#audio = this.#open());
       await audio.ctx.resume();
@@ -345,6 +347,7 @@ export class Session {
   setTheme(theme: "dark" | "light") {
     this.settings.theme = theme;
     document.documentElement.dataset.theme = theme;
+    shell?.theme(theme);
     this.save();
   }
 
@@ -419,6 +422,7 @@ export class Session {
 
   // What the phone's own media controls show.
   #media(title?: string) {
+    shell?.playback(!this.playing ? "none" : this.paused ? "paused" : "playing", BY_ID[this.now?.style ?? this.settings.style].title);
     if (!("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState = !this.playing ? "none" : this.paused ? "paused" : "playing";
     if (!title) return;
@@ -538,6 +542,7 @@ export class Session {
 
   async share(tune = this.current) {
     if (!tune) return;
+    if (shell) return shell.share(toHash(tune));
     const url = `${location.origin}${location.pathname}${toHash(tune)}`;
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "Drift Music", url });

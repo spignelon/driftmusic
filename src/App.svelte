@@ -1,5 +1,6 @@
 <script lang="ts">
   import { session } from "./lib/app";
+  import { shell } from "./lib/shell";
   import Stage from "./components/Stage.svelte";
   import StylePicker from "./components/StylePicker.svelte";
   import Hero from "./components/Hero.svelte";
@@ -53,6 +54,18 @@
     const timer = setTimeout(() => (session.notice = ""), 8000);
     return () => clearTimeout(timer);
   });
+
+  if (shell) Object.assign(window, { drift: {
+    play: () => void session.start(),
+    pause: () => session.pause(),
+    stop: () => session.stop(),
+    next: () => session.changeTune(),
+    back: () => { // true if there was something to close
+      const closed = open || live;
+      if (open) open = false; else live = false;
+      return closed;
+    },
+  } });
 
   if ("mediaSession" in navigator) {
     navigator.mediaSession.setActionHandler("play", () => session.start());

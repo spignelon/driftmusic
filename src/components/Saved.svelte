@@ -1,6 +1,7 @@
 <script lang="ts">
   import { BY_ID } from "../lib/catalog";
   import { session } from "../lib/app";
+  import { shell } from "../lib/shell";
   import type { Tune } from "../lib/storage";
   import Icon from "./Icon.svelte";
 
@@ -17,7 +18,7 @@
 
   <h3 class="heading">Favourites</h3>
   {#if !session.settings.favourites.length}
-    <p class="muted">Press the heart while a tune plays to keep it here. Saved in this browser only.</p>
+    <p class="muted">Press the heart while a tune plays to keep it here. Saved in this {shell ? "app" : "browser"} only.</p>
   {/if}
   <ul>
     {#each session.settings.favourites as tune (`${tune.style}-${tune.seed}`)}

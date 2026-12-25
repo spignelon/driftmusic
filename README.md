@@ -85,9 +85,34 @@ waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites.
 
 ## Install it on Android, and play offline
 
-Drift Music installs straight from the browser. No app store, no account.
+There are three ways. The two app downloads have every sound inside and never use the internet.
 
-**Install the app**
+### From F-Droid
+
+<a href="https://fdroid.ujjawalsaini.com/"><img src="docs/badge_fdroid.png" alt="Get it on F-Droid" height="71"></a>
+
+Drift Music is in its own F-Droid repository. In F-Droid, add a repository, then scan this code or
+paste the address:
+
+<img src="docs/fdroid-qr.png" alt="QR code of the F-Droid repository address" width="220">
+
+```
+https://fdroid.ujjawalsaini.com/fdroid/repo?fingerprint=480B2F98C3E21DAE79925CE7D3271B26B9A2DC50C6D9E6E2DEE7D3425ADFEE2E
+```
+
+Then refresh, search for **Drift Music** and install it. F-Droid offers you each new version.
+
+### From GitHub, with Obtainium
+
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/spignelon/driftmusic"><img src="docs/badge_obtainium.png" alt="Get it on Obtainium" height="48"></a>
+
+With [Obtainium](https://github.com/ImranR98/Obtainium) installed, tap the badge, or choose **Add App**
+and paste `https://github.com/spignelon/driftmusic`. It keeps the app up to date. You can also download
+the APK from [Releases](https://github.com/spignelon/driftmusic/releases/latest) and open it on your phone.
+
+### From the browser, with no app store
+
+**Install the web app**
 
 1. Open [music.ujjawalsaini.com](https://music.ujjawalsaini.com) in Chrome.
 2. Tap the **⋮** menu, then **Add to Home screen** (some versions say **Install app**).
@@ -99,18 +124,19 @@ Drift Music installs straight from the browser. No app store, no account.
 2. Tap **Download for offline** (about 25 MB).
 3. Wait for **✓ Every style is saved**. All 20 styles now play without internet.
 
-If the download is cut off, it carries on by itself the next time you open the app online.
-
-**Good to know**
-
-- **Screen off:** the music keeps playing, with pause and next tune on the lock screen.
-- **Updates:** the app updates itself when it is open and online. Sounds added by an update are
-  saved too, once you have used Download for offline.
-- **If the music stops in the background:** some phones close background apps strictly. In Android's
-  settings, set Chrome's battery use to **Unrestricted**.
+If the download is cut off, it carries on by itself the next time you open the app online. The web
+app updates itself when it is open and online, and saves the sounds an update adds.
 
 On a computer, Chrome and Edge offer to install it from the address bar, and the same download
 button is under **Settings**.
+
+### Good to know
+
+- **Screen off:** the music keeps playing, with pause and next tune on the lock screen.
+- **The app and the web app are separate:** favourites saved in one don't appear in the other.
+- **The app needs** Android 8 or newer, with an up-to-date Android System WebView.
+- **If the music stops in the background:** some phones close background apps strictly. In Android's
+  settings, set the battery use of Drift Music (or Chrome, for the web app) to **Unrestricted**.
 
 ## The research behind it
 
@@ -132,6 +158,7 @@ npm test        # checks the composer
 run `npx wrangler login`, then `npm run deploy`.
 
 The composer is in [`src/engine/`](src/engine/), in plain JavaScript. The interface is Svelte.
+The Android app in [`android/`](android/) is a small shell around the same code.
 To add a style or an instrument, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence

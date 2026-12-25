@@ -1,5 +1,6 @@
 <script lang="ts">
   import { session } from "../lib/app";
+  import { shell } from "../lib/shell";
   import Offline from "./Offline.svelte";
 
   let seed = $state("");
@@ -28,20 +29,23 @@
     <button type="submit">Play</button>
   </form>
 
-  <h3 class="heading">Keyboard</h3>
-  <dl>
-    <dt>Space</dt><dd>Play or stop</dd>
-    <dt>P</dt><dd>Pause or resume</dd>
-    <dt>N</dt><dd>Change tune</dd>
-    <dt>S</dt><dd>Save tune</dd>
-    <dt>L</dt><dd>Live score</dd>
-    <dt>↑ ↓</dt><dd>Volume</dd>
-    <dt>Esc</dt><dd>Close panel</dd>
-  </dl>
+  {#if !shell}
+    <h3 class="heading">Keyboard</h3>
+    <dl>
+      <dt>Space</dt><dd>Play or stop</dd>
+      <dt>P</dt><dd>Pause or resume</dd>
+      <dt>N</dt><dd>Change tune</dd>
+      <dt>S</dt><dd>Save tune</dd>
+      <dt>L</dt><dd>Live score</dd>
+      <dt>↑ ↓</dt><dd>Volume</dd>
+      <dt>Esc</dt><dd>Close panel</dd>
+    </dl>
+  {/if}
 
   <h3 class="heading">About</h3>
   <p class="muted">Music is composed live on your device from random numbers and musical rules. No AI model, no account, no tracking.
-    It keeps working offline for styles you have already played, or for all of them once downloaded.</p>
+    {shell ? "Every sound is inside the app, so it never needs the internet."
+      : "It keeps working offline for styles you have already played, or for all of them once downloaded."}</p>
   <p class="muted">Code: GPL-3.0, <a href="https://github.com/spignelon/driftmusic" target="_blank" rel="noopener">source on GitHub</a>.</p>
   <p class="muted">Recordings: Salamander Grand Piano by Alexander Holm (CC BY 3.0); Wurlitzer electric piano by Greg Sullivan (CC BY 3.0).
     All others are CC0: VSCO 2 CE, Virtuosity and Swirly drums, Karoryfer cello, FreePats guitar, Dr. N. B. Raikar's sitar,

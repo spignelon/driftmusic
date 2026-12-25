@@ -1,7 +1,8 @@
 // Phones freeze a hidden page after a minute or two unless it is a media player, and music
 // made with Web Audio alone does not count as one. So a silent recording is looped beside it
 // in a real media element. The phone then keeps the page running, shows it on the lock screen,
-// and pauses it for a phone call or when the headphones are pulled out.
+// and pauses it for a phone call or when the headphones are pulled out. The Android app needs it
+// too: its web view stops a silent page after five minutes, as in a long Pomodoro break.
 const RATE = 8000, SECONDS = 20; // browsers treat sounds shorter than 5 s as mere effects
 
 function silence() {
