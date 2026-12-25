@@ -1,0 +1,4 @@
+#Fri Dec 25 05:25:29 IST 2026
+base.0=/home/byte/Projects/github/driftmusic/android/app/build/intermediates/dex/release/minifyReleaseWithR8/classes.dex
+renamed.0=classes.dex
+path.0=classes.dex

@@ -1,0 +1,2 @@
+-keep class com.ujjawalsaini.driftmusic.MainActivity { <init>(); }
+-keep class com.ujjawalsaini.driftmusic.PlaybackService { <init>(); }

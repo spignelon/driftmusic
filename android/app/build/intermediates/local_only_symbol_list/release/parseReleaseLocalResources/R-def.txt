@@ -1,0 +1,17 @@
+R_DEF: Internal format may change without notice
+local
+color dark
+color light
+drawable ic_background
+drawable ic_foreground
+drawable ic_notification
+mipmap ic_launcher
+string app_name
+string channel
+string next
+string old_webview
+string pause
+string play
+string site
+string source
+style App

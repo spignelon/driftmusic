@@ -79,6 +79,7 @@ and probabilities behind the bar you are hearing.
 | **Strings and winds** | Strings and violin, Acoustic guitar, Cello, Chamber orchestra |
 | **World** | Indian classical, with real raga rules |
 
+You can pause a tune and carry on with it later, or stop and get a new one.
 You also get three intensities, automatic tune changes, a mixer for every instrument, rain, vinyl,
 waves, wind and fire, a sleep timer, a Pomodoro timer, and favourites.
 

@@ -1,0 +1,15 @@
+color:dark:2130771968 reachable from style:App:2131034112
+color:light:2130771969 reachable from from dex
+drawable:ic_background:2130837504 reachable from res/mipmap-anydpi-v21/ic_launcher.xml
+drawable:ic_foreground:2130837505 reachable from res/mipmap-anydpi-v21/ic_launcher.xml
+drawable:ic_notification:2130837506 reachable from from dex
+mipmap:ic_launcher:2130903040 reachable from AndroidManifest.xml
+string:app_name:2130968576 reachable from AndroidManifest.xml
+string:channel:2130968577 reachable from from dex
+string:next:2130968578 reachable from from dex
+string:old_webview:2130968579 reachable from from dex
+string:pause:2130968580 reachable from from dex
+string:play:2130968581 reachable from from dex
+string:site:2130968582 reachable from from dex
+string:source:2130968583 reachable from from dex
+style:App:2131034112 reachable from AndroidManifest.xml

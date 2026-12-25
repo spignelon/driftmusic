@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.5.3" type="partial_results">
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="com.ujjawalsaini.driftmusic.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <entry
+            name="model"
+            string="color[dark(U),light(U)],drawable[ic_background(U),ic_foreground(U),ic_notification(U)],mipmap[ic_launcher(U)],string[app_name(U),site(U),source(U),channel(U),play(U),pause(U),next(U),old_webview(U)],style[App(U)];5^2^3,e^0;;;"/>
+    </map>
+
+</incidents>
