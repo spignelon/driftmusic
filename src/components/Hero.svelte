@@ -8,7 +8,7 @@
   const facts = $derived([section, session.info.key, session.info.tempo && `${session.info.tempo} bpm`].filter(Boolean));
   const status = $derived(session.loading
     || (session.changing && !session.paused ? "Fading into the next tune…" : session.notice
-      || (session.paused ? "Paused. Press Play to carry on." : session.playing ? "" : "Press play, or pick a style.")));
+      || (session.paused ? "Paused. Press ▶ below to carry on." : session.playing ? "" : "Press play, or pick a style.")));
 </script>
 
 <div class="hero">
@@ -20,9 +20,9 @@
     {#each facts as fact (fact)}<li>{fact}</li>{/each}
   </ul>
 
-  <button class="big primary" onclick={() => session.toggle()} aria-label={session.sounding ? "Stop" : "Play"}>
+  <button class="big primary" onclick={() => session.toggle()} aria-label={session.playing ? "Stop" : "Play"}>
     <span class={["ring", { on: session.sounding && !session.loading }]} aria-hidden="true"></span>
-    {session.sounding ? "Stop" : "Play"}
+    {session.playing ? "Stop" : "Play"}
   </button>
 
   <p class="status" role="status">{status}</p>

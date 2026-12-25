@@ -33,6 +33,7 @@
     <h3 class="heading">Keyboard</h3>
     <dl>
       <dt>Space</dt><dd>Play or stop</dd>
+      <dt>P</dt><dd>Pause or resume</dd>
       <dt>N</dt><dd>Change tune</dd>
       <dt>S</dt><dd>Save tune</dd>
       <dt>L</dt><dd>Live score</dd>
