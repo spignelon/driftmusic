@@ -10,3 +10,13 @@ playwright-report/
 CLAUDE.md
 android/.gradle/
 android/**/build/
+# Android build output and signing files, also on branches without android/.gitignore
+.gradle/
+.kotlin/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
