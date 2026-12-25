@@ -38,7 +38,8 @@
     if (key === " ") {
       if (on.matches("button, a")) return; // the button handles it
       session.toggle();
-    } else if (key === "n") session.changeTune();
+    } else if (key === "p") session.togglePause();
+    else if (key === "n") session.changeTune();
     else if (key === "s") session.toggleSaved();
     else if (key === "l") live = !live;
     else if (key === "arrowup") session.setVolume(session.settings.volume + 0.05);

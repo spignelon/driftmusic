@@ -23,6 +23,14 @@ For a release, run `npm run build`, then `./gradlew assembleRelease` in this fol
 `~/.config/driftmusic/keystore.properties` exists, with `storeFile`, `storePassword`, `keyAlias` and
 `keyPassword`. Never put the key or that file in the repository.
 
+## Release
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Build the release as above and name the file `driftmusic-X.Y.Z.apk`.
+3. `gh release create vX.Y.Z driftmusic-X.Y.Z.apk`. Keep one APK per release, for Obtainium.
+4. The `F-Droid` workflow passes it on to the F-Droid repository, which accepts only this app's key.
+   Without the `FDROID_DISPATCH_TOKEN` secret, start the publish there by hand.
+
 ## Do not change
 
 - The address `appassets.androidplatform.net` in `MainActivity.kt`: saved tunes belong to it.

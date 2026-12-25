@@ -25,6 +25,10 @@ test("tells the shell what is playing, and does what it says", async ({ page }) 
   await tell(page, "play");
   expect(await last(page)).toEqual(["playing", "Solo piano"]);
   expect(await heard(page).innerText()).toBe(first);
+  await page.locator(".dock").getByRole("button", { name: "Pause" }).click(); // the app's own button
+  expect(await last(page)).toEqual(["paused", "Solo piano"]);
+  await page.locator(".dock").getByRole("button", { name: "Resume" }).click();
+  expect(await last(page)).toEqual(["playing", "Solo piano"]);
   await tell(page, "next");
   await expect.poll(() => heard(page).innerText(), { timeout: 12_000 }).not.toBe(first);
   await page.locator('[data-style="lofi"]').click();
