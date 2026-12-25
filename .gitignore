@@ -8,3 +8,5 @@ playwright-report/
 *.log
 .env*
 CLAUDE.md
+android/.gradle/
+android/**/build/

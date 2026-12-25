@@ -1,9 +1,0 @@
-com.ujjawalsaini.driftmusic.app-pngs-0 /home/byte/Projects/github/driftmusic/android/app/build/generated/res/pngs/release
-com.ujjawalsaini.driftmusic.app-updated_navigation_xml-1 /home/byte/Projects/github/driftmusic/android/app/build/generated/updated_navigation_xml/release
-com.ujjawalsaini.driftmusic.app-packageReleaseResources-2 /home/byte/Projects/github/driftmusic/android/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
-com.ujjawalsaini.driftmusic.app-packageReleaseResources-3 /home/byte/Projects/github/driftmusic/android/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
-com.ujjawalsaini.driftmusic.app-merged-not-compiled-resources-4 /home/byte/Projects/github/driftmusic/android/app/build/intermediates/merged-not-compiled-resources/release
-com.ujjawalsaini.driftmusic.app-release-5 /home/byte/Projects/github/driftmusic/android/app/build/intermediates/merged_res/release/mergeReleaseResources
-com.ujjawalsaini.driftmusic.app-main-6 /home/byte/Projects/github/driftmusic/android/app/src/main/res
-com.ujjawalsaini.driftmusic.app-release-7 /home/byte/Projects/github/driftmusic/android/app/src/release/res
-gradleHome-0 /home/byte/.gradle
