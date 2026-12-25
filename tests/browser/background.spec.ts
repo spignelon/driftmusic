@@ -71,7 +71,7 @@ test("rapid pausing and playing settles on the last wish", async ({ page }) => {
   await page.evaluate(() => { const a = (window as any).actions; a.play(); a.pause(); a.play(); a.pause(); });
   await page.waitForTimeout(600);
   expect(await media(page)).toMatchObject({ playing: false, context: "suspended", state: "paused" });
-  await button(page, "Play").click();
+  await button(page, "Resume").click();
   await expect.poll(async () => (await media(page)).context).toBe("running");
 });
 
@@ -88,7 +88,7 @@ test("while paused: next tune, another style and a shared link all play", async 
   await expect(dock(page)).toHaveAttribute("data-heard", "ambient", { timeout: 30_000 });
   await act(page, "pause");
   await page.evaluate(() => { location.hash = "#style=piano&seed=123456789&energy=0"; });
-  await button(page, "Play").click();
+  await button(page, "Resume").click();
   await expect(dock(page).locator(".now .muted")).toHaveText("Tune 456789", { timeout: 30_000 });
   expect((await media(page)).playing).toBe(true);
 });
@@ -106,4 +106,32 @@ test("the sleep timer waits while paused", async ({ page }) => {
   await page.clock.runFor(1000);
   await expect(page.getByText(/Stops in 1[45]:\d\d/)).toBeVisible();
   await expect(button(page, "Stop")).toBeVisible();
+});
+
+test("the pause button keeps the tune; Stop ends it", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await expect(button(page, "Pause")).toBeDisabled();
+  await play(page);
+  await page.waitForTimeout(1500);
+  const first = await tune(page);
+  await button(page, "Pause").click();
+  await expect.poll(async () => (await media(page)).context).toBe("suspended");
+  const held = await media(page);
+  await expect(button(page, "Stop")).toBeVisible(); // still there, to end it
+  await page.waitForTimeout(1500);
+  await button(page, "Resume").click();
+  await expect.poll(async () => (await media(page)).time).toBeGreaterThan(held.time + 0.5);
+  expect(await tune(page)).toBe(first);
+  if (!isMobile) {
+    await page.locator("body").press("p");
+    await expect(button(page, "Resume")).toBeVisible();
+    await page.locator("body").press("p");
+    await expect(button(page, "Pause")).toBeVisible();
+  }
+  await button(page, "Pause").click();
+  await button(page, "Stop").click();
+  await expect(dock(page).locator(".now .muted")).toHaveText("Not playing");
+  await expect(button(page, "Pause")).toBeDisabled();
+  await play(page);
+  expect(await tune(page)).not.toBe(first);
 });
