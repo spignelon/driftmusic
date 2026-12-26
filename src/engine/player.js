@@ -90,12 +90,19 @@ export async function loadBanks(ctx, styleName, progress) {
   const names = STYLES[styleName].instruments;
   for (const name of banks.keys()) if (!names.includes(name)) banks.delete(name);
   const total = names.reduce((n, name) => n + (banks.has(name) ? 0 : manifest[name]?.length ?? 0), 0);
+  const found = Object.fromEntries(names.map(name => [name, banks.get(name)])); // safe from other loads meanwhile
   let done = 0;
   for (const name of names) {
-    if (banks.has(name)) continue;
-    banks.set(name, await loadInstrument(ctx, name, n => progress?.((done += n), total)));
+    found[name] ??= await loadInstrument(ctx, name, n => progress?.((done += n), total));
+    banks.set(name, found[name]);
   }
-  return Object.fromEntries(names.map(name => [name, banks.get(name)]));
+  return found;
+}
+
+// Forget all other instruments, for example those of a style that was loaded ahead but is not wanted.
+export function keepBanks(found) {
+  banks.clear();
+  for (const [name, bank] of Object.entries(found)) banks.set(name, bank);
 }
 
 // ------------------------------------------------------------------- effects

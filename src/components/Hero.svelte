@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { BY_ID, INTENSITIES } from "../lib/catalog";
+  import { INTENSITIES } from "../lib/catalog";
   import { session } from "../lib/app";
   import { clock } from "../lib/clock";
 
-  const heard = $derived(BY_ID[session.now?.style ?? session.settings.style] ?? session.style);
+  const heard = $derived(session.heard);
   const section = $derived(session.info.section ?? (heard.id === "journey" ? session.info.character : ""));
   const facts = $derived([section, session.info.key, session.info.tempo && `${session.info.tempo} bpm`].filter(Boolean));
   const status = $derived(session.loading

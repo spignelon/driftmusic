@@ -2,7 +2,7 @@
   import { AMBIENCE_NAMES, instrumentName } from "../lib/catalog";
   import { session } from "../lib/app";
 
-  const levels = $derived(session.settings.mix[session.settings.style] ?? {});
+  const levels = $derived(session.settings.mix[session.heard.id] ?? {});
   const percent = (v: number) => `${Math.round(100 * v)}%`;
 </script>
 
@@ -13,8 +13,8 @@
       style:--fill={percent(session.settings.volume)} oninput={e => session.setVolume(Number(e.currentTarget.value))} />
   </label>
 
-  <h3 class="heading">Instruments in {session.style.title}</h3>
-  {#each session.style.instruments as instrument (instrument)}
+  <h3 class="heading">Instruments in {session.heard.title}</h3>
+  {#each session.heard.instruments as instrument (instrument)}
     {const value = $derived(levels[instrument] ?? 1)}
     <label class="field">
       <span>{instrumentName(instrument)} <span class="value">{percent(value)}</span></span>

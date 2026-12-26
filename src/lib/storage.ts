@@ -1,4 +1,6 @@
 // Everything the site remembers stays in this browser.
+import { everything, type Shuffle } from "./shuffle.ts";
+
 export interface Tune { style: string; seed: number; energy: number; name: string; at: number }
 
 export interface Stored {
@@ -6,6 +8,7 @@ export interface Stored {
   style: string;
   energy: number;
   changeIndex: number;
+  shuffle: Shuffle;
   volume: number;
   mix: Record<string, Record<string, number>>;
   ambience: Record<string, number>;
@@ -20,7 +23,7 @@ export interface Stored {
 const KEY = "driftmusic:v1";
 
 export const defaults = (): Stored => ({
-  version: 2, style: "piano", energy: 0, changeIndex: 0, volume: 0.8, mix: {}, ambience: {}, theme: "dark",
+  version: 2, style: "piano", energy: 0, changeIndex: 0, shuffle: { on: false, played: [], ...everything() }, volume: 0.8, mix: {}, ambience: {}, theme: "dark",
   favourites: [], recent: [], listened: { day: "", seconds: 0 }, workMinutes: 25, restMinutes: 5,
 });
 

@@ -1,6 +1,7 @@
 // Saves every recording on the device, so that all styles play without a network.
 // The app itself is stored by the service worker, which also answers from this same cache.
 import { shell } from "./shell";
+import { BY_ID } from "./catalog";
 
 const CACHE = "driftmusic-samples"; // named in vite.config.ts too
 const AT_ONCE = 6, QUIETLY = 2; // recordings at a time: when asked, and by itself
@@ -26,15 +27,27 @@ export const offline = $state({
   error: "",
 });
 
-async function missing() {
+async function stored() {
   const manifest: Record<string, { file: string }[]> = await (await fetch("/samples/manifest.json")).json();
-  const files = [...new Set(Object.values(manifest).flat().map(e => `/samples/${e.file}`))];
   const cache = await caches.open(CACHE);
   const have = new Set((await cache.keys()).map(request => new URL(request.url).pathname));
+  return { manifest, cache, have };
+}
+
+async function missing() {
+  const { manifest, cache, have } = await stored();
+  const files = [...new Set(Object.values(manifest).flat().map(e => `/samples/${e.file}`))];
   const left = files.filter(file => !have.has(file));
   offline.total = files.length;
   offline.saved = files.length - left.length;
   return { cache, left };
+}
+
+// Those of these styles that would play without a network.
+export async function playable(styles: string[]) {
+  if (!offline.supported) return styles;
+  const { manifest, have } = await stored();
+  return styles.filter(id => BY_ID[id].instruments.every(name => (manifest[name] ?? []).every(e => have.has(`/samples/${e.file}`))));
 }
 
 export async function checkOffline() {
