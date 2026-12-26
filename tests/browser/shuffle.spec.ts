@@ -217,14 +217,19 @@ test("in the Android app nothing is held back for want of a network", async ({ p
   await expect.poll(() => page.evaluate(() => (window as any).told)).toEqual(["playing", second === "waltz" ? "Waltz" : "Electric piano"]);
 });
 
+// The audio's own clock, in seconds. A slow computer may let it fall behind the wall clock.
+async function audioClock(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.AudioContext = new Proxy(w.AudioContext, { construct: (T, args) => (w.audio = new T(...args)) });
+  });
+  return () => page.evaluate(() => (window as any).audio.currentTime as number);
+}
+
 for (const hidden of [false, true]) test(`the timer moves to the next style without a gap${hidden ? ", with the page hidden" : ""}`, async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== "chromium" || isMobile !== hidden, "a minute-long wait, once each is enough");
   test.setTimeout(150_000);
-  await page.addInitScript(() => {
-    const w = window as any; // the audio's own clock: a busy computer may let it fall behind
-    w.AudioContext = new Proxy(w.AudioContext, { construct: (T, args) => (w.audio = new T(...args)) });
-  });
-  const clock = () => page.evaluate(() => (window as any).audio.currentTime as number);
+  const clock = await audioClock(page);
   await page.goto("/");
   await shuffle(page, "waltz", "elpiano");
   await page.getByLabel(/Auto change/).fill("1");
@@ -252,18 +257,20 @@ for (const hidden of [false, true]) test(`the timer moves to the next style with
 test("switched off just before a change, the style stays", async ({ page, browserName, isMobile }) => {
   test.skip(browserName !== "chromium" || isMobile, "a long wait, once is enough");
   test.setTimeout(150_000);
+  const clock = await audioClock(page);
   await page.goto("/");
   await shuffle(page, "waltz", "elpiano");
   await page.getByLabel(/Auto change/).fill("1");
   await play(page);
   const first = await heard(page), before = await tune(page);
   await hide(page, true); // a hidden page plans the change half a minute ahead
-  await page.waitForTimeout(40_000);
+  await expect.poll(async () => (await saved(page)).style, { timeout: 80_000 }).not.toBe(first); // planned already
+  expect(await clock()).toBeLessThan(50);
+  expect(await heard(page)).toBe(first); // but not heard yet
   await hide(page, false);
-  expect((await saved(page)).style).not.toBe(first); // planned already
   await button(page, "Shuffle styles").click();
   await page.getByLabel(/Auto change/).fill("0");
   expect((await saved(page)).style).toBe(first);
-  await page.waitForTimeout(25_000);
+  await expect.poll(clock, { timeout: 80_000 }).toBeGreaterThan(68);
   expect([await heard(page), await tune(page)]).toEqual([first, before]);
 });
