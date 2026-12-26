@@ -55,9 +55,8 @@ test("a whole group: every style has its turn before any comes back", async ({ p
   await play(page);
   const order = [(await heard(page))!];
   while (order.length < 6) order.push(await change(page));
-  // Solo piano was on screen when shuffle was switched on, so the first round has the other five.
-  expect(order.slice(0, 5).sort()).toEqual(PIANO.filter(id => id !== "piano").sort());
-  expect(order[5]).not.toBe(order[4]);
+  expect(order[0]).not.toBe("piano"); // it was on screen when shuffle was switched on
+  expect([...order].sort()).toEqual([...PIANO].sort());
 });
 
 test("shows what comes next, and plays that; also after Stop", async ({ page }) => {
@@ -201,6 +200,21 @@ test("offline, only styles saved on the device are drawn", async ({ page, contex
   for (let i = 0; i < 4; i++) seen.push(await change(page));
   for (const id of seen) expect(["waltz", ...COMPUTED]).toContain(id);
   expect(new Set(seen).size).toBeGreaterThan(1);
+});
+
+test("offline with nothing saved it says so, and plays once online again", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "offline mode");
+  await page.goto(BUILT);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await page.reload();
+  await shuffle(page, "waltz", "elpiano");
+  await context.setOffline(true);
+  await button(page, "Play").click();
+  await expect(page.getByRole("status").first()).toContainText("not saved yet");
+  await expect(dock(page)).toContainText("Starts with");
+  await context.setOffline(false);
+  await play(page);
+  expect(["waltz", "elpiano"]).toContain(await heard(page));
 });
 
 test("in the Android app nothing is held back for want of a network", async ({ page, context, browserName }) => {

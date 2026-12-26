@@ -242,7 +242,10 @@ export class Session {
         if (mine !== this.#generation) break;
       }
     }
-    if (!audio.loaded) throw error ?? new Error("nothing is saved on this device");
+    if (!audio.loaded) {
+      this.#draw(); // from all of them again, for the next try
+      throw error ?? new Error("nothing is saved on this device");
+    }
     if (mine === this.#generation) this.upNext = audio.loaded.style;
     return audio.loaded;
   }
@@ -447,7 +450,7 @@ export class Session {
 
   setShuffle(on: boolean) {
     this.settings.shuffle.on = on;
-    this.settings.shuffle.played = on ? [this.settings.style] : [];
+    this.settings.shuffle.played = on && this.now ? [this.now.style] : []; // what is only on screen has not had its turn
     this.#draw();
     this.save();
     this.#unprepare();
