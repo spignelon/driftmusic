@@ -45,7 +45,7 @@ export class Session {
   changing = $state(false);
   sleepLeft = $state<number | null>(null);
   pomodoro = $state<{ phase: "work" | "rest"; left: number } | null>(null);
-  queued = $state<number | null>(null); // a seed to use at the next Play (shared link, saved tune)
+  queued = $state<{ style: string; seed: number } | null>(null); // the tune for the next Play (shared link, saved tune)
 
   notes: NoteSeen[] = []; // for the visual; read and drained by the stage
   roll: NoteRolled[] = []; // the last few seconds and what is queued
@@ -75,6 +75,7 @@ export class Session {
     if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "piano";
     this.#draw();
     this.openLink(location.hash);
+    addEventListener("online", () => this.#reconsider());
   }
 
   save() { save($state.snapshot(this.settings)); }
@@ -84,7 +85,7 @@ export class Session {
     if (!shared) return;
     this.settings.style = shared.style;
     this.settings.energy = shared.energy;
-    this.queued = shared.seed;
+    this.queued = { style: shared.style, seed: shared.seed };
     this.notice = "A shared tune is ready. Press Play to hear it.";
     history.replaceState(null, "", location.pathname);
   }
@@ -135,7 +136,8 @@ export class Session {
     if (this.playing) return this.resume();
     const mine = ++this.#generation;
     const shuffled = this.shuffling && !picked && this.queued === null;
-    const seed = this.queued ?? newSeed();
+    const seed = this.queued?.seed ?? newSeed();
+    if (this.queued) this.settings.style = this.queued.style; // shuffle may have moved on meanwhile
     this.queued = null;
     this.notice = "";
     this.playing = true;
@@ -187,6 +189,7 @@ export class Session {
     this.changing = false;
     this.sleepLeft = null;
     this.pomodoro = null;
+    if (!this.chosen.includes(this.upNext!)) this.#draw(); // it was to stay with a style that is not ticked
     this.save();
     this.#media();
   }
@@ -224,11 +227,11 @@ export class Session {
     const failed: string[] = [];
     let error: unknown;
     while (failed.length < 4) {
-      // Without a connection, only what is on this device can play.
+      // Without a connection, only what is on this device can play. After a failure, that is the safer choice too.
       if (failed.length || !navigator.onLine) {
-        const here = await playable(this.chosen).catch(() => [] as string[]);
+        const left = this.chosen.filter(id => !failed.includes(id)), here = await playable(left).catch(() => [] as string[]);
         if (mine !== this.#generation) break;
-        if (failed.length || !here.includes(this.upNext!)) this.#draw(here.filter(id => !failed.includes(id)));
+        if (failed.length || !here.includes(this.upNext!)) this.#draw(here.length || !navigator.onLine ? here : left);
       }
       const style = this.upNext;
       if (!style) break;
@@ -261,6 +264,13 @@ export class Session {
     audio.ready = ready;
     // Meanwhile the listener may have chosen something else.
     if (!this.shuffling || this.upNext !== ready?.style) this.#unprepare();
+  }
+
+  // Without a connection the present style may have been all there was. Now there is a choice again.
+  #reconsider() {
+    if (!this.playing || this.upNext !== this.#audio?.loaded?.style || this.chosen.length < 2) return;
+    this.#draw();
+    this.#unprepare();
   }
 
   #unprepare() {
@@ -356,7 +366,6 @@ export class Session {
   async selectStyle(id: string) {
     if (!BY_ID[id]) return;
     const same = id === this.settings.style;
-    const previous = this.settings.style;
     this.settings.style = id;
     this.queued = null;
     this.notice = "";
@@ -364,15 +373,15 @@ export class Session {
     if (!this.playing) return this.start(true);
     this.resume();
     if (same && this.#audio?.loaded?.style === id) return;
-    await this.#moveTo(id, newSeed(), previous);
+    await this.#moveTo(id, newSeed());
   }
 
-  async #moveTo(style: string, seed: number, previous = style) {
+  async #moveTo(style: string, seed: number) {
     const audio = this.#audio;
     if (!audio) return;
     if (!this.#players.length) { // the first tune is still loading: begin again
       this.stop();
-      this.queued = seed;
+      this.queued = { style, seed };
       return this.start();
     }
     const mine = ++this.#generation;
@@ -383,22 +392,21 @@ export class Session {
       this.#switch(seed);
     } catch (error) {
       if (mine !== this.#generation) return;
-      this.settings.style = previous;
+      this.settings.style = audio.loaded!.style; // the one still playing
       this.notice = navigator.onLine ? `Could not load that style: ${(error as Error).message}` : NOT_SAVED;
     }
   }
 
   async playTune(tune: { style: string; seed: number; energy: number }) {
     if (!BY_ID[tune.style]) return;
-    const previous = this.settings.style;
     this.settings.style = tune.style;
     this.setEnergy(tune.energy);
     if (!this.playing) {
-      this.queued = tune.seed;
+      this.queued = { style: tune.style, seed: tune.seed };
       return this.start();
     }
     this.resume();
-    await this.#moveTo(tune.style, tune.seed, previous);
+    await this.#moveTo(tune.style, tune.seed);
   }
 
   // ------------------------------------------------------------------ settings
@@ -636,7 +644,7 @@ export class Session {
 
   // ------------------------------------------------------------ saved and shared
   get current(): { style: string; seed: number; energy: number } | null {
-    const tune = this.now ?? (this.queued !== null ? { style: this.settings.style, seed: this.queued } : this.settings.recent[0]);
+    const tune = this.now ?? (this.queued ?? this.settings.recent[0]);
     return tune ? { style: tune.style, seed: tune.seed, energy: this.settings.energy } : null;
   }
 

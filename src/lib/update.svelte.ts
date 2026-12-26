@@ -19,10 +19,7 @@ function reload() {
   if (leaving) return;
   leaving = true;
   // A shared tune that has not been played yet must survive the reload.
-  if (session.queued !== null) {
-    const { style, energy } = session.settings;
-    history.replaceState(null, "", toHash({ style, energy, seed: session.queued }));
-  }
+  if (session.queued) history.replaceState(null, "", toHash({ ...session.queued, energy: session.settings.energy }));
   location.reload();
 }
 
