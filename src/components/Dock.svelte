@@ -1,15 +1,18 @@
 <script lang="ts">
-  import { BY_ID, CHANGE_MINUTES } from "../lib/catalog";
+  import { CHANGE_MINUTES, shortTitle } from "../lib/catalog";
   import { session } from "../lib/app";
   import { clock } from "../lib/clock";
   import Icon from "./Icon.svelte";
 
-  const heard = $derived(BY_ID[session.now?.style ?? session.settings.style] ?? session.style);
+  const heard = $derived(session.heard);
   const index = $derived(session.settings.changeIndex);
   const minutes = $derived(session.changeMinutes);
   const beats = $derived(heard.group === "Beats");
+  const next = $derived(session.shuffling && session.upNext ? shortTitle(session.upNext) : "");
   const note = $derived(
-    !minutes ? "Each style moves on in its own time"
+    next && !session.playing && session.queued === null ? `Starts with ${next}`
+    : next && session.playing && !session.changing && session.nextIn !== null ? `${next} in ${clock(session.nextIn)}`
+    : !minutes ? "Moves on by itself"
     : session.changing ? "Changing now"
     : session.nextIn !== null ? `Next tune in ${clock(session.nextIn)}`
     : `A new tune every ${minutes} min`);
@@ -38,9 +41,14 @@
     </button>
   </div>
 
+  <button class="icon shuffle" aria-pressed={session.settings.shuffle.on} aria-label="Shuffle styles"
+    title="Shuffle: a different style for each new tune" onclick={() => session.setShuffle(!session.settings.shuffle.on)}>
+    <Icon name="shuffle" />
+  </button>
+
   <div class="auto">
     <label for="auto-change">
-      <span>Auto change: <strong>{minutes ? `every ${minutes} min` : "Auto"}</strong></span>
+      <span>Auto change: <strong>{index ? `every ${minutes} min` : minutes ? `Auto, ${minutes} min` : "Auto"}</strong></span>
       <span class="muted">{note}</span>
     </label>
     <input id="auto-change" type="range" min="0" max={CHANGE_MINUTES.length - 1} step="1" value={index}
@@ -63,7 +71,7 @@
 <style>
   .dock {
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) auto minmax(280px, 2.2fr) minmax(130px, 0.9fr);
+    grid-template-columns: minmax(150px, 1fr) auto auto minmax(280px, 2.2fr) minmax(130px, 0.9fr);
     align-items: center;
     gap: 10px 22px;
     padding: 10px max(18px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
@@ -87,8 +95,10 @@
   .volume { display: flex; align-items: center; gap: 10px; color: var(--soft); }
 
   @media (max-width: 1099px) {
-    .dock { grid-template-columns: 1fr auto; }
-    .auto { grid-column: 1 / -1; grid-row: 2; }
+    .dock { grid-template-columns: auto 1fr auto; }
+    .now { grid-column: 1 / 3; }
+    .shuffle { grid-row: 2; }
+    .auto { grid-column: 2 / -1; grid-row: 2; }
     .volume { display: none; }
   }
   @media (max-width: 759px) {
@@ -96,9 +106,12 @@
     .change { width: 44px; padding: 0; justify-content: center; }
     .change span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
+  @media (max-width: 359px) {
+    label { font-size: 12px; }
+  }
   @media (max-height: 500px) {
     .dock { grid-template-columns: auto auto 1fr; padding-block: 4px; }
-    .auto { grid-column: auto; grid-row: auto; }
+    .auto, .shuffle { grid-column: auto; grid-row: auto; }
     .now, .volume, .hint { display: none; }
   }
 </style>

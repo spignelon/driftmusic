@@ -38,6 +38,7 @@ export const CATALOG: Style[] = Object.entries(STYLES as Record<string, any>).ma
   hue: LOOKS[id]?.[0] ?? 230, line: LOOKS[id]?.[1] ?? "",
 }));
 export const BY_ID = Object.fromEntries(CATALOG.map(s => [s.id, s]));
+export const shortTitle = (id: string) => BY_ID[id].title.replace(/ \(.*/, "");
 export const GROUPED = (GROUPS as string[]).map(group => ({ group, styles: CATALOG.filter(s => s.group === group) }));
 
 const INSTRUMENTS: Record<string, string> = {
@@ -56,4 +57,5 @@ export const AMBIENCE_NAMES: Record<string, string> = {
 };
 
 export const CHANGE_MINUTES = [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 45, 60]; // 0 is Auto
+export const SHUFFLE_MINUTES = 5; // for shuffle in the Auto position, where nothing else would end a tune
 export const INTENSITIES = [{ value: -0.4, label: "Smooth" }, { value: 0, label: "Balanced" }, { value: 0.4, label: "Intense" }];

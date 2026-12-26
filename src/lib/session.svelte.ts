@@ -1,20 +1,24 @@
 // The listening session: audio graph, tune changes, timers and what is remembered.
-import { Player, loadBanks, FADE, PAUSE } from "../engine/player.js";
+import { Player, loadBanks, keepBanks, FADE, PAUSE } from "../engine/player.js";
 import { Ambience } from "../engine/ambience.js";
 import { newSeed } from "../engine/random.js";
-import { BY_ID, CHANGE_MINUTES } from "./catalog";
+import { BY_ID, CHANGE_MINUTES, SHUFFLE_MINUTES } from "./catalog";
 import { load, save, type Tune } from "./storage";
 import { fromHash, toHash } from "./share";
+import { choose, chosen, draw, turn } from "./shuffle";
+import { playable } from "./offline.svelte";
 import { Keeper } from "./keeper";
 import { shell } from "./shell";
 
 const SLEEP_FADE = 60;
+const PREPARE = 60; // seconds before a timed change to begin loading the next style
 const NOT_SAVED = "You are offline and this style is not saved yet. Online, use Settings, Download for offline.";
 
 export interface NoteSeen { time: number; pitch: number | string; instrument: string; velocity: number }
 // For the live view: also how long it lasts and how the recording was bent to make it.
 export interface NoteRolled extends NoteSeen { duration: number; from?: number; ratio: number; level: number; owner: number }
 
+interface Loaded { style: string; banks: any }
 interface Audio_ {
   ctx: AudioContext;
   keeper: Keeper;
@@ -23,7 +27,9 @@ interface Audio_ {
   rest: GainNode;
   volume: GainNode;
   ambience: any;
-  loaded?: { style: string; banks: any };
+  loaded?: Loaded;
+  ready?: Loaded; // the style that shuffle plays next
+  preparing?: boolean;
 }
 
 export class Session {
@@ -35,6 +41,7 @@ export class Session {
   info = $state<any>({});
   now = $state<{ style: string; seed: number } | null>(null); // the tune being heard
   nextIn = $state<number | null>(null);
+  upNext = $state<string | null>(null); // the style that shuffle has drawn
   changing = $state(false);
   sleepLeft = $state<number | null>(null);
   pomodoro = $state<{ phase: "work" | "rest"; left: number } | null>(null);
@@ -57,12 +64,16 @@ export class Session {
   #pausedAt = 0;
 
   get style() { return BY_ID[this.settings.style] ?? BY_ID.piano; }
-  get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] ?? 0; }
+  get heard() { return BY_ID[this.now?.style ?? this.settings.style] ?? this.style; }
+  get changeMinutes() { return CHANGE_MINUTES[this.settings.changeIndex] || (this.shuffling ? SHUFFLE_MINUTES : 0); }
+  chosen = $derived(chosen(this.settings.shuffle));
+  get shuffling() { return this.settings.shuffle.on && this.chosen.length > 0; }
   get sounding() { return this.playing && !this.paused; }
   get time() { return this.#audio?.ctx.currentTime ?? 0; }
 
   constructor() {
     if (!Object.hasOwn(BY_ID, this.settings.style)) this.settings.style = "piano";
+    this.#draw();
     this.openLink(location.hash);
   }
 
@@ -119,9 +130,11 @@ export class Session {
     this.#media();
   }
 
-  async start() {
+  // Shuffle draws the style, unless one was `picked` or a certain tune is waiting.
+  async start(picked = false) {
     if (this.playing) return this.resume();
     const mine = ++this.#generation;
+    const shuffled = this.shuffling && !picked && this.queued === null;
     const seed = this.queued ?? newSeed();
     this.queued = null;
     this.notice = "";
@@ -130,10 +143,11 @@ export class Session {
     try {
       const audio = (this.#audio = this.#open());
       await audio.ctx.resume();
-      const style = this.settings.style;
-      const banks = await this.#load(audio, style, mine);
+      const loaded = shuffled ? await this.#loadNext(audio, mine)
+        : { style: this.settings.style, banks: await this.#load(audio, this.settings.style, mine) };
       if (mine !== this.#generation) return;
-      audio.loaded = { style, banks };
+      this.#take(audio, loaded);
+      const style = loaded.style;
       for (const [name, value] of Object.entries(this.settings.ambience)) audio.ambience.set(name, value);
       this.#players = [this.#player(style, seed, { fadeIn: 1 })];
       this.#plan(this.#players[0]);
@@ -205,6 +219,70 @@ export class Session {
     }
   }
 
+  // Load the style that shuffle has drawn. If that fails, draw others; at worst, stay with the present one.
+  async #loadNext(audio: Audio_, mine: number, quietly = false): Promise<Loaded> {
+    const failed: string[] = [];
+    let error: unknown;
+    while (failed.length < 4) {
+      // Without a connection, only what is on this device can play.
+      if (failed.length || !navigator.onLine) {
+        const here = await playable(this.chosen).catch(() => [] as string[]);
+        if (mine !== this.#generation) break;
+        if (failed.length || !here.includes(this.upNext!)) this.#draw(here.filter(id => !failed.includes(id)));
+      }
+      const style = this.upNext;
+      if (!style) break;
+      if (style === audio.loaded?.style) return audio.loaded;
+      try {
+        if (!audio.loaded) this.settings.style = style; // nothing plays yet: show what is loading
+        return { style, banks: quietly ? await loadBanks(audio.ctx, style) : await this.#load(audio, style, mine) };
+      } catch (reason) {
+        error = reason;
+        failed.push(style);
+        if (mine !== this.#generation) break;
+      }
+    }
+    if (!audio.loaded) throw error ?? new Error("nothing is saved on this device");
+    if (mine === this.#generation) this.upNext = audio.loaded.style;
+    return audio.loaded;
+  }
+
+  // Have the next style ready before the present tune ends, so that there is no gap.
+  async #prepare(audio: Audio_) {
+    if (audio.preparing || audio.ready || this.loading) return;
+    const mine = this.#generation;
+    audio.preparing = true;
+    const ready = await this.#loadNext(audio, mine, true).catch(() => undefined);
+    audio.preparing = false;
+    if (mine !== this.#generation) return;
+    audio.ready = ready;
+    // Meanwhile the listener may have chosen something else.
+    if (!this.shuffling || this.upNext !== ready?.style) this.#unprepare();
+  }
+
+  #unprepare() {
+    const audio = this.#audio;
+    if (!audio?.ready) return;
+    audio.ready = undefined;
+    if (audio.loaded) keepBanks(audio.loaded.banks);
+  }
+
+  // From here on, this style is the current one.
+  #take(audio: Audio_, loaded: Loaded) {
+    audio.loaded = loaded;
+    audio.ready = undefined;
+    keepBanks(loaded.banks);
+    this.settings.style = loaded.style;
+    if (this.settings.shuffle.on) this.settings.shuffle.played = turn(this.chosen, this.settings.shuffle.played, loaded.style);
+    this.#draw();
+    this.save();
+  }
+
+  #draw(from = this.chosen) {
+    const { on, played } = this.settings.shuffle;
+    this.upNext = on ? draw(from, played, this.settings.style) : null;
+  }
+
   #player(style: string, seed: number, options: { startAt?: number; fadeIn: number }) {
     const audio = this.#audio!;
     const player: any = new Player(audio.ctx, audio.loaded!.banks, style, seed, {
@@ -225,10 +303,10 @@ export class Session {
     return player;
   }
 
-  // When the newest tune should start fading, if tunes change on a timer.
-  #plan(player: any) {
+  // When the newest tune should start fading, if tunes change on a timer, but not within `least` seconds.
+  #plan(player: any, least = 1) {
     const minutes = this.changeMinutes;
-    this.#changeAt = minutes ? Math.max(player.started + minutes * 60 - FADE, this.time + 1) : Infinity;
+    this.#changeAt = minutes ? Math.max(player.started + minutes * 60 - FADE, this.time + least) : Infinity;
   }
 
   // Fade whatever is playing down from `at`, then bring a new tune up.
@@ -259,6 +337,16 @@ export class Session {
     if (!this.playing) return void this.start();
     this.resume();
     if (!this.#players.length) return; // still loading
+    if (this.shuffling) return void this.#shuffle();
+    this.#switch(newSeed());
+  }
+
+  async #shuffle() {
+    const audio = this.#audio!, mine = ++this.#generation;
+    this.loading = ""; // whatever was loading is not wanted any more
+    const loaded = audio.ready ?? await this.#loadNext(audio, mine);
+    if (mine !== this.#generation) return;
+    this.#take(audio, loaded);
     this.#switch(newSeed());
   }
 
@@ -270,7 +358,7 @@ export class Session {
     this.queued = null;
     this.notice = "";
     this.save();
-    if (!this.playing) return this.start();
+    if (!this.playing) return this.start(true);
     this.resume();
     if (same && this.#audio?.loaded?.style === id) return;
     await this.#moveTo(id, newSeed(), previous);
@@ -288,7 +376,7 @@ export class Session {
     try {
       const banks = await this.#load(audio, style, mine);
       if (mine !== this.#generation) return;
-      audio.loaded = { style, banks };
+      this.#take(audio, { style, banks });
       this.#switch(seed);
     } catch (error) {
       if (mine !== this.#generation) return;
@@ -325,15 +413,15 @@ export class Session {
   }
 
   setLevel(instrument: string, value: number) {
-    const style = this.settings.style;
+    const style = this.heard.id;
     (this.settings.mix[style] ??= {})[instrument] = value;
     for (const player of this.#players) if (player.style === style) player.setLevel(instrument, value);
     this.save();
   }
 
   resetMix() {
-    const style = this.settings.style;
-    for (const instrument of this.style.instruments) this.setLevel(instrument, 1);
+    const style = this.heard.id;
+    for (const instrument of this.heard.instruments) this.setLevel(instrument, 1);
     delete this.settings.mix[style];
     this.save();
   }
@@ -354,6 +442,32 @@ export class Session {
   setChangeIndex(index: number) {
     this.settings.changeIndex = index;
     this.save();
+    this.#replan();
+  }
+
+  setShuffle(on: boolean) {
+    this.settings.shuffle.on = on;
+    this.settings.shuffle.played = on ? [this.settings.style] : [];
+    this.#draw();
+    this.save();
+    this.#unprepare();
+    this.#replan(on ? PREPARE : 1); // time to choose the styles first
+  }
+
+  // Tick or untick styles for shuffle.
+  choose(ids: string[], on: boolean) {
+    const { shuffle } = this.settings;
+    Object.assign(shuffle, choose(shuffle, ids, on));
+    this.save();
+    if (this.upNext && this.chosen.includes(this.upNext) && (this.upNext !== this.settings.style || this.chosen.length === 1)) return;
+    const idle = !this.upNext;
+    this.#draw();
+    this.#unprepare();
+    if (idle || !this.upNext) this.#replan(PREPARE); // from nothing chosen to something, or back
+  }
+
+  // The timer has changed.
+  #replan(least = 1) {
     const now = this.time, hold = this.changeMinutes > 0;
     for (const player of this.#players) player.setHold(hold);
     let newest = this.#players.at(-1);
@@ -365,9 +479,14 @@ export class Session {
       this.#forget(newest.seed, now);
       this.#players.pop();
       before.resume();
+      if (newest.style !== before.style) { // shuffle had moved on already
+        const { shuffle } = this.settings;
+        shuffle.played = shuffle.played.filter(id => id !== newest.style);
+        this.#take(this.#audio!, { style: before.style, banks: before.banks });
+      }
       newest = before;
     }
-    this.#plan(newest);
+    this.#plan(newest, least);
     this.tick();
   }
 
@@ -377,9 +496,12 @@ export class Session {
     if (!audio || !this.#players.length || this.paused) return;
     // Hidden pages get slow timers, so queue much further ahead then.
     const ahead = document.hidden ? 30 : 4, now = audio.ctx.currentTime;
-    if (now + ahead >= this.#changeAt) {
+    if (this.shuffling && now + ahead + PREPARE >= this.#changeAt) this.#prepare(audio);
+    // If the next style is still loading, the present tune simply plays on.
+    if (now + ahead >= this.#changeAt && (audio.ready || !this.shuffling)) {
       const at = this.#changeAt;
       this.#changeAt = Infinity;
+      if (audio.ready) this.#take(audio, audio.ready);
       this.#switch(newSeed(), at);
       return;
     }
@@ -396,7 +518,7 @@ export class Session {
     this.roll = this.roll.filter(n => n.time + n.duration > now - 12);
     if (this.now?.seed !== heard.seed || this.now?.style !== heard.style) this.#heard(heard);
     this.changing = heard !== newest || heard.stopAt !== Infinity || now < heard.started;
-    this.nextIn = this.changeMinutes && !this.changing ? this.#changeAt + FADE - now : null;
+    this.nextIn = this.changeMinutes && !this.changing ? Math.max(0, this.#changeAt + FADE - now) : null;
     this.#timers(audio);
   }
 

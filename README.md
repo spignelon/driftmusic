@@ -80,6 +80,9 @@ and probabilities behind the bar you are hearing.
 | **World** | Indian classical, with real raga rules |
 
 You can pause a tune and carry on with it later, or stop and get a new one.
+**Shuffle styles** plays a different style for each new tune, from the groups and styles you tick:
+all the piano ones, everything except World, or just Waltz and Solo piano.
+
 You also get three intensities, automatic tune changes, a mixer for every instrument, rain, vinyl,
 waves, wind, fire and birdsong (computed too, not recorded), a sleep timer, a Pomodoro timer, and favourites.
 

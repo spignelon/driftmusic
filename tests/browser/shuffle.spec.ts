@@ -1,0 +1,269 @@
+// Shuffle: a different style for each new tune, from the ones that are ticked.
+import { test, expect, type Page } from "@playwright/test";
+
+const BUILT = "http://127.0.0.1:4175/";
+const PIANO = ["piano", "nocturne", "sonata", "journey", "waltz", "elpiano"];
+const COMPUTED = ["synthwave", "chiptune"]; // need no recordings
+
+let errors: string[];
+test.beforeEach(({ page }) => {
+  errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+const dock = (page: Page) => page.locator(".dock");
+const button = (page: Page, name: string) => dock(page).getByRole("button", { name, exact: true });
+const heard = (page: Page) => dock(page).getAttribute("data-heard");
+const tune = (page: Page) => dock(page).locator(".now .muted").innerText();
+const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("driftmusic:v1")!));
+
+async function shuffle(page: Page, ...styles: string[]) {
+  await page.getByRole("switch", { name: "Shuffle styles" }).click();
+  if (!styles.length) return;
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  for (const id of styles) await page.locator(`.slot:has([data-style="${id}"]) input`).check();
+}
+async function play(page: Page) {
+  await button(page, "Play").click();
+  await expect(dock(page).locator(".now .muted")).toHaveText(/Tune \d+/, { timeout: 30_000 });
+}
+async function change(page: Page) {
+  const before = await tune(page);
+  await page.waitForTimeout(500);
+  await button(page, "Change tune").click();
+  await expect.poll(() => tune(page), { timeout: 40_000 }).not.toBe(before);
+  return (await heard(page))!;
+}
+async function tab(page: Page, name: string) {
+  const opener = page.locator("header nav").getByRole("button", { name });
+  if (await opener.isVisible()) await opener.click(); else await page.getByRole("tab", { name }).click();
+}
+// As when another tab is in front, or the phone's screen is off.
+const hide = (page: Page, hidden: boolean) => page.evaluate(value => {
+  Object.defineProperty(document, "hidden", { value, configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+}, hidden);
+
+test("a whole group: every style has its turn before any comes back", async ({ page }) => {
+  test.setTimeout(150_000);
+  await page.goto("/");
+  await shuffle(page);
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  await page.getByLabel("Shuffle all of Piano").check();
+  await expect(page.getByText("6 of 20 styles ticked")).toBeVisible();
+  await play(page);
+  const order = [(await heard(page))!];
+  while (order.length < 6) order.push(await change(page));
+  // Solo piano was on screen when shuffle was switched on, so the first round has the other five.
+  expect(order.slice(0, 5).sort()).toEqual(PIANO.filter(id => id !== "piano").sort());
+  expect(order[5]).not.toBe(order[4]);
+});
+
+test("shows what comes next, and plays that; also after Stop", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page, "waltz", "elpiano", "chiptune");
+  const title = page.locator(".dock .now strong"), note = dock(page).locator("label .muted");
+  for (let i = 0; i < 2; i++) {
+    const first = (await note.innerText()).replace("Starts with ", "");
+    await play(page);
+    await expect(title).toHaveText(first);
+    await expect(note).toHaveText(/ in \d/);
+    const next = (await note.innerText()).replace(/ in \d.*/, "");
+    expect(next).not.toBe(first);
+    await change(page);
+    await expect(title).toHaveText(next);
+    await button(page, "Stop").click();
+  }
+});
+
+test("groups, single styles and the switch are remembered", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page);
+  await page.getByLabel("Shuffle all of World").uncheck();
+  await page.getByLabel("Shuffle Waltz").uncheck();
+  const piano = page.getByLabel("Shuffle all of Piano");
+  await expect(piano).not.toBeChecked();
+  expect(await piano.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(true);
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Shuffle styles" })).toBeChecked();
+  await expect(page.getByText("18 of 20 styles ticked")).toBeVisible();
+  await expect(page.getByLabel("Shuffle Waltz")).not.toBeChecked();
+  await expect(page.getByLabel("Shuffle all of World")).not.toBeChecked();
+  await piano.check();
+  await expect(page.getByLabel("Shuffle Waltz")).toBeChecked();
+  await button(page, "Shuffle styles").click(); // the same switch, in the player
+  await expect(page.getByRole("switch", { name: "Shuffle styles" })).not.toBeChecked();
+  await expect(page.getByLabel("Shuffle Waltz")).toHaveCount(0);
+});
+
+test("with nothing ticked the style stays; with one ticked it moves there and stays", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page);
+  await page.getByRole("button", { name: "None", exact: true }).click();
+  await expect(page.getByText("Tick at least one style")).toBeVisible();
+  await play(page);
+  expect(await heard(page)).toBe("piano");
+  expect(await change(page)).toBe("piano");
+  await page.getByLabel("Shuffle Chiptune").check();
+  expect(await change(page)).toBe("chiptune");
+  expect(await change(page)).toBe("chiptune");
+});
+
+test("shared links, saved tunes and styles picked by hand play as asked, then it shuffles on", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page, "waltz", "chiptune");
+  await page.evaluate(() => { location.hash = "#style=jazz&seed=123456789&energy=0"; });
+  await expect(dock(page).locator(".now strong")).toHaveText("Jazz trio");
+  await expect(dock(page)).not.toContainText("Starts with");
+  await play(page);
+  expect([await heard(page), await tune(page)]).toEqual(["jazz", "Tune 456789"]);
+  await button(page, "Save this tune").click();
+  expect(["waltz", "chiptune"]).toContain(await change(page));
+  await tab(page, "Saved");
+  await page.getByRole("button", { name: /Jazz trio 1/ }).first().click();
+  await expect.poll(() => tune(page), { timeout: 20_000 }).toBe("Tune 456789");
+  await page.keyboard.press("Escape");
+  await page.locator('[data-style="elpiano"]').click();
+  await expect(dock(page)).toHaveAttribute("data-heard", "elpiano", { timeout: 30_000 });
+  expect(["waltz", "chiptune"]).toContain(await change(page));
+  await button(page, "Stop").click();
+  await page.locator('[data-style="elpiano"]').click(); // also from silence
+  await expect(dock(page)).toHaveAttribute("data-heard", "elpiano", { timeout: 30_000 });
+});
+
+test("the mixer follows the style being heard and keeps its levels; the rain goes on", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page, "waltz", "chiptune");
+  await play(page);
+  if ((await heard(page)) !== "waltz") await change(page);
+  await tab(page, "Mixer");
+  await expect(page.getByText("Instruments in Waltz")).toBeVisible();
+  await page.getByLabel(/^Upright piano/).fill("0.4");
+  await page.getByLabel(/^Rain/).fill("0.5");
+  await page.keyboard.press("Escape");
+  await change(page);
+  await tab(page, "Mixer");
+  await expect(page.getByText("Instruments in Chiptune")).toBeVisible();
+  await expect(page.getByLabel(/^Rain/)).toHaveValue("0.5");
+  await page.keyboard.press("Escape");
+  await change(page);
+  await tab(page, "Mixer");
+  await expect(page.getByLabel(/^Upright piano/)).toHaveValue("0.4");
+  expect((await saved(page)).mix).toEqual({ waltz: { upright: 0.4 } });
+});
+
+test("pressing Change tune quickly settles on one style", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page, ...PIANO, ...COMPUTED);
+  await play(page);
+  await page.waitForTimeout(1000);
+  for (let i = 0; i < 6; i++) { await button(page, "Change tune").click(); await page.waitForTimeout(120 * i); }
+  await expect(page.getByRole("status").first()).toHaveText("", { timeout: 40_000 });
+  const now = await heard(page);
+  expect((await saved(page)).style).toBe(now);
+  await page.waitForTimeout(4000);
+  expect(await heard(page)).toBe(now);
+});
+
+test("a style that cannot be loaded is passed over", async ({ page }) => {
+  await page.route(/\.mp3$/, route => route.abort());
+  await page.goto("/");
+  await shuffle(page, "waltz", "synthwave", "chiptune");
+  await play(page);
+  const seen = [await heard(page), await change(page), await change(page), await change(page)];
+  expect([...new Set(seen)].sort()).toEqual(["chiptune", "synthwave"]);
+  await expect(button(page, "Stop")).toBeVisible();
+});
+
+test("when nothing else can be loaded, a new tune in the same style plays", async ({ page }) => {
+  await page.goto("/");
+  await shuffle(page, "waltz", "jazz");
+  await page.locator('[data-style="elpiano"]').click();
+  await expect(dock(page)).toHaveAttribute("data-heard", "elpiano", { timeout: 30_000 });
+  await page.route(/\.mp3$/, route => route.abort());
+  expect(await change(page)).toBe("elpiano");
+});
+
+test("offline, only styles saved on the device are drawn", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "offline mode");
+  await page.goto(BUILT);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+  await page.reload();
+  await page.locator('[data-style="waltz"]').click(); // this saves its recordings
+  await expect(dock(page)).toHaveAttribute("data-heard", "waltz", { timeout: 30_000 });
+  await button(page, "Stop").click();
+  await context.setOffline(true);
+  await page.reload();
+  await shuffle(page); // all styles
+  await play(page);
+  const seen = [await heard(page)];
+  for (let i = 0; i < 4; i++) seen.push(await change(page));
+  for (const id of seen) expect(["waltz", ...COMPUTED]).toContain(id);
+  expect(new Set(seen).size).toBeGreaterThan(1);
+});
+
+test("in the Android app nothing is held back for want of a network", async ({ page, context, browserName }) => {
+  test.skip(browserName !== "chromium", "the app is Chromium");
+  await page.addInitScript(() => {
+    (window as any).DriftShell = { playback: (...told: string[]) => ((window as any).told = told), theme() {}, share() {} };
+    Object.defineProperty(navigator, "onLine", { value: false });
+  });
+  await page.goto("/");
+  await shuffle(page, "waltz", "elpiano");
+  await play(page);
+  const first = await heard(page), second = await change(page);
+  expect([first, second].sort()).toEqual(["elpiano", "waltz"]);
+  await expect.poll(() => page.evaluate(() => (window as any).told)).toEqual(["playing", second === "waltz" ? "Waltz" : "Electric piano"]);
+});
+
+for (const hidden of [false, true]) test(`the timer moves to the next style without a gap${hidden ? ", with the page hidden" : ""}`, async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== "chromium" || isMobile !== hidden, "a minute-long wait, once each is enough");
+  test.setTimeout(150_000);
+  await page.addInitScript(() => {
+    const w = window as any; // the audio's own clock: a busy computer may let it fall behind
+    w.AudioContext = new Proxy(w.AudioContext, { construct: (T, args) => (w.audio = new T(...args)) });
+  });
+  const clock = () => page.evaluate(() => (window as any).audio.currentTime as number);
+  await page.goto("/");
+  await shuffle(page, "waltz", "elpiano");
+  await page.getByLabel(/Auto change/).fill("1");
+  await play(page);
+  const first = await heard(page);
+  // The next style is loaded in good time, while this one plays.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.waits = 0;
+    new MutationObserver(() => { if (/Loading/.test(document.querySelector("[role=status]")!.textContent!)) w.waits++; })
+      .observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  if (hidden) await hide(page, true);
+  await expect.poll(clock, { timeout: 80_000 }).toBeGreaterThan(55);
+  expect(await heard(page)).toBe(first);
+  await expect.poll(() => heard(page), { timeout: 30_000 }).not.toBe(first);
+  const at = await clock();
+  console.log("changed at", at.toFixed(1), "s");
+  expect(at).toBeLessThan(65); // a minute, and the fade
+  expect(await page.evaluate(() => (window as any).waits)).toBe(0);
+  if (hidden) await hide(page, false);
+  await expect(dock(page)).toContainText(/(Waltz|Electric piano) in (1:0\d|0:5\d)/, { timeout: 10_000 });
+});
+
+test("switched off just before a change, the style stays", async ({ page, browserName, isMobile }) => {
+  test.skip(browserName !== "chromium" || isMobile, "a long wait, once is enough");
+  test.setTimeout(150_000);
+  await page.goto("/");
+  await shuffle(page, "waltz", "elpiano");
+  await page.getByLabel(/Auto change/).fill("1");
+  await play(page);
+  const first = await heard(page), before = await tune(page);
+  await hide(page, true); // a hidden page plans the change half a minute ahead
+  await page.waitForTimeout(40_000);
+  await hide(page, false);
+  expect((await saved(page)).style).not.toBe(first); // planned already
+  await button(page, "Shuffle styles").click();
+  await page.getByLabel(/Auto change/).fill("0");
+  expect((await saved(page)).style).toBe(first);
+  await page.waitForTimeout(25_000);
+  expect([await heard(page), await tune(page)]).toEqual([first, before]);
+});

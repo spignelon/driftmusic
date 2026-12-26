@@ -13,9 +13,10 @@ export default defineConfig({
     { command: "npx vite --port 4174 --strictPort --host 127.0.0.1", url: "http://127.0.0.1:4174", reuseExistingServer: false },
     { command: "npx vite build && npx vite preview --port 4175 --strictPort --host 127.0.0.1", url: "http://127.0.0.1:4175", reuseExistingServer: false, timeout: 120_000 },
   ],
+  // Nothing is heard while the tests run; the audio itself is computed as usual.
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: { firefoxUserPrefs: { "media.autoplay.default": 0 } } } },
-    { name: "phone", use: { ...devices["Pixel 7"], launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] } } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: { args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] } } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: { firefoxUserPrefs: { "media.autoplay.default": 0, "media.volume_scale": "0.0" } } } },
+    { name: "phone", use: { ...devices["Pixel 7"], launchOptions: { args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] } } },
   ],
 });
