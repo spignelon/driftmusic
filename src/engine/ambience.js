@@ -1,4 +1,4 @@
-// Background sounds computed in the browser: rain, vinyl, waves, wind and fire.
+// Background sounds computed in the browser: rain, vinyl, waves, wind, fire and birds.
 // They run beside the music, so they carry on steadily while tunes change.
 import { stream } from "./random.js";
 import { node, chain } from "./player.js";
@@ -29,7 +29,26 @@ function noiseLoop(ctx, name, seconds, make) {
 const filter = (ctx, type, frequency, Q = 0.7) => node(ctx, "BiquadFilter", { type, frequency, Q });
 const swell = (t, seconds, cycles, shift = 0) => 0.5 - 0.5 * Math.cos(TAU * ((cycles * t) / seconds + shift));
 
+// Birdsong takes a while to compute, so a worker does it and the page stays free.
+// The result is kept, because pressing Play again opens a new audio context.
+let birdsong;
+const loadBirdsong = () => (birdsong ??= new Promise((resolve, reject) => {
+  const worker = new Worker(new URL("./birds.worker.js", import.meta.url), { type: "module" });
+  worker.onmessage = ({ data: { rate, channels } }) => {
+    worker.terminate();
+    const buffer = new AudioBuffer({ numberOfChannels: 2, length: channels[0].length, sampleRate: rate });
+    channels.forEach((channel, i) => buffer.copyToChannel(channel, i));
+    resolve(buffer);
+  };
+  worker.onerror = () => {
+    worker.terminate();
+    birdsong = null; // so that it can be tried again
+    reject(new Error("could not prepare the birds"));
+  };
+}));
+
 // name -> [loudness at full slider, builder returning {source, output, extra}]
+// A builder that is not ready yet returns no source, and starts one itself later.
 const SOUNDS = {
   rain: [1.5, ctx => {
     const source = noiseLoop(ctx, "rain", 31, (rng, rate) => () => rng.gauss(0, 0.014) + (rng.random() < 25 / rate ? rng.gauss(0, 0.07) : 0));
@@ -71,6 +90,16 @@ const SOUNDS = {
     });
     return { source, output: chain(source, filter(ctx, "lowpass", 5200)) };
   }],
+  birds: [0.2, ctx => {
+    const output = node(ctx, "Gain", { gain: 0 });
+    loadBirdsong().then(buffer => {
+      const source = node(ctx, "BufferSource", { buffer, loop: true });
+      source.connect(output);
+      output.gain.setTargetAtTime(1, ctx.currentTime, 0.5);
+      source.start();
+    }).catch(error => console.warn(error.message));
+    return { output };
+  }],
 };
 
 export const AMBIENCE = Object.keys(SOUNDS);
@@ -90,7 +119,7 @@ export class Ambience {
       const { source, output } = build(this.ctx);
       const gain = node(this.ctx, "Gain", { gain: 0 });
       chain(output, gain, this.destination);
-      source.start();
+      source?.start();
       sound = this.running[name] = { gain };
     }
     sound.gain.gain.setTargetAtTime(value * SOUNDS[name][0], this.ctx.currentTime, 0.3);

@@ -17,5 +17,5 @@ level-matched and re-encoded to MP3.
 | Brushed drums | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | Karoryfer Samples | CC0 |
 | Music box | [Music Library, sardin-music-box](https://github.com/iamkaf/music-library) | Joseph Sardin (bigsoundbank.com) | CC0 |
 
-Tanpura, synthesizer, chiptune, electronic drum, sub bass, crackle, rain and reverb
-sounds are computed in the browser.
+Tanpura, synthesizer, chiptune, electronic drum, sub bass and reverb sounds are computed in
+the browser. So are all the background sounds: rain, vinyl crackle, waves, wind, fire and birds.
