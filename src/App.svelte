@@ -11,6 +11,7 @@
   import Settings from "./components/Settings.svelte";
   import Icon from "./components/Icon.svelte";
   import Live from "./components/Live.svelte";
+  import Shuffle from "./components/Shuffle.svelte";
   import Update from "./components/Update.svelte";
 
   const TABS = [
@@ -21,7 +22,7 @@
   ];
   let tab = $state("mixer");
   let open = $state(false); // only matters where the panel is a sheet or drawer
-  let live = $state(false); // the composing view instead of the player
+  let view = $state<"player" | "live" | "shuffle">("player"); // what fills the middle
   const View = $derived(TABS.find(t => t.id === tab)!.view);
 
   function show(id: string) {
@@ -29,9 +30,14 @@
     tab = id;
   }
 
+  function toggleView(id: "live" | "shuffle") {
+    view = view === id ? "player" : id;
+    open = false;
+  }
+
   function keys(event: KeyboardEvent) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "Escape") return void (open ? (open = false) : (live = false));
+    if (event.key === "Escape") return void (open ? (open = false) : (view = "player"));
     const on = event.target as HTMLElement;
     if (on.matches("input, select, textarea")) return;
     const key = event.key.toLowerCase();
@@ -41,7 +47,7 @@
     } else if (key === "p") session.togglePause();
     else if (key === "n") session.changeTune();
     else if (key === "s") session.toggleSaved();
-    else if (key === "l") live = !live;
+    else if (key === "l") toggleView("live");
     else if (key === "arrowup") session.setVolume(session.settings.volume + 0.05);
     else if (key === "arrowdown") session.setVolume(session.settings.volume - 0.05);
     else return;
@@ -61,8 +67,8 @@
     stop: () => session.stop(),
     next: () => session.changeTune(),
     back: () => { // true if there was something to close
-      const closed = open || live;
-      if (open) open = false; else live = false;
+      const closed = open || view !== "player";
+      if (open) open = false; else view = "player";
       return closed;
     },
   } });
@@ -87,7 +93,10 @@
     </a>
     <p class="tagline">Original music, composed live by your device’s randomness and maths</p>
     <nav aria-label="Panels">
-      <button aria-pressed={live} onclick={() => ((live = !live), (open = false))}>
+      <button class={{ active: session.settings.shuffle.on }} aria-pressed={view === "shuffle"} onclick={() => toggleView("shuffle")}>
+        <Icon name="shuffle" size={18} /> <span>Shuffle</span>
+      </button>
+      <button aria-pressed={view === "live"} onclick={() => toggleView("live")}>
         <Icon name="live" size={18} /> <span>Live score</span>
       </button>
       {#each TABS as { id, label } (id)}
@@ -102,8 +111,10 @@
   </header>
 
   <main>
-    {#if live}
-      <div class="score"><Live onclose={() => (live = false)} /></div>
+    {#if view === "live"}
+      <div class="score"><Live onclose={() => (view = "player")} /></div>
+    {:else if view === "shuffle"}
+      <div class="score"><Shuffle onclose={() => (view = "player")} /></div>
     {:else}
       <div class="library"><StylePicker /></div>
       <div class="centre"><Hero /></div>
@@ -135,6 +146,7 @@
   .tagline { margin: 0 auto 0 0; padding-left: 12px; border-left: 1px solid var(--soft); color: var(--soft); font-size: 14px; line-height: 1.3; }
   nav { flex: none; display: flex; gap: 6px; }
   nav button { display: inline-flex; align-items: center; gap: 7px; }
+  nav button.active { color: var(--accent); }
   nav button[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
 
   .github { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); transition: border-color 0.2s; }
@@ -177,9 +189,13 @@
     header { flex-wrap: wrap; row-gap: 4px; }
     .tagline { order: 3; width: 100%; padding-left: 0; border-left: 0; font-size: 13px; }
   }
+  /* Seven names do not fit on a small tablet. */
+  @media (max-width: 999px) {
+    nav button { width: 44px; padding: 0; justify-content: center; }
+    nav span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
   @media (max-width: 859px) {
     nav { gap: 4px; }
-    nav button { padding-inline: 10px; }
   }
   @media (max-height: 500px) and (max-width: 1199px) {
     .tagline { display: none; }
@@ -191,8 +207,6 @@
     .app:has(:global(.update)) { padding-bottom: calc(260px + env(safe-area-inset-bottom)); }
     header { padding-inline: 14px; }
     .logo span { font-size: 16px; }
-    nav button { width: 44px; padding: 0; justify-content: center; }
-    nav span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     main { display: flex; flex-direction: column; }
     .library { order: 2; overflow: visible; padding: 18px 12px; }
     .centre { overflow: visible; padding: 14px 16px 4px; }
@@ -204,9 +218,14 @@
   @media (max-width: 479px) {
     .logo span { display: none; }
   }
-  @media (max-width: 359px) {
-    header { column-gap: 4px; }
+  @media (max-width: 399px) {
+    header { padding-inline: 10px; column-gap: 6px; }
     nav { gap: 2px; }
     nav button, .github { width: 40px; }
+  }
+  @media (max-width: 359px) {
+    header { column-gap: 4px; }
+    nav { gap: 1px; }
+    nav button, .github { width: 36px; }
   }
 </style>

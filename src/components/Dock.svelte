@@ -41,11 +41,6 @@
     </button>
   </div>
 
-  <button class="icon shuffle" aria-pressed={session.settings.shuffle.on} aria-label="Shuffle styles"
-    title="Shuffle: a different style for each new tune" onclick={() => session.setShuffle(!session.settings.shuffle.on)}>
-    <Icon name="shuffle" />
-  </button>
-
   <div class="auto">
     <label for="auto-change">
       <span>Auto change: <strong>{index ? `every ${minutes} min` : minutes ? `Auto, ${minutes} min` : "Auto"}</strong></span>
@@ -71,7 +66,7 @@
 <style>
   .dock {
     display: grid;
-    grid-template-columns: minmax(150px, 1fr) auto auto minmax(280px, 2.2fr) minmax(130px, 0.9fr);
+    grid-template-columns: minmax(150px, 1fr) auto minmax(280px, 2.2fr) minmax(130px, 0.9fr);
     align-items: center;
     gap: 10px 22px;
     padding: 10px max(18px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
@@ -85,7 +80,9 @@
   .change { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   button:disabled { opacity: 0.4; cursor: default; }
   label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
-  label .muted { text-align: right; font-variant-numeric: tabular-nums; }
+  label > span:first-child { flex: none; }
+  /* A long style name is cut short, not wrapped. */
+  label .muted { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: right; font-variant-numeric: tabular-nums; }
   .auto input { display: block; height: 26px; }
   /* The numbers sit under the matching positions of the thumb (18px wide). */
   .ticks { display: flex; justify-content: space-between; margin: -4px 0 0; font-size: 10px; color: var(--soft); }
@@ -97,8 +94,7 @@
   @media (max-width: 1099px) {
     .dock { grid-template-columns: auto 1fr auto; }
     .now { grid-column: 1 / 3; }
-    .shuffle { grid-row: 2; }
-    .auto { grid-column: 2 / -1; grid-row: 2; }
+    .auto { grid-column: 1 / -1; grid-row: 2; }
     .volume { display: none; }
   }
   @media (max-width: 759px) {
@@ -111,7 +107,7 @@
   }
   @media (max-height: 500px) {
     .dock { grid-template-columns: auto auto 1fr; padding-block: 4px; }
-    .auto, .shuffle { grid-column: auto; grid-row: auto; }
+    .auto { grid-column: auto; grid-row: auto; }
     .now, .volume, .hint { display: none; }
   }
 </style>
