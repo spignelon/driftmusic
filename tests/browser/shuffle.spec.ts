@@ -18,11 +18,18 @@ const heard = (page: Page) => dock(page).getAttribute("data-heard");
 const tune = (page: Page) => dock(page).locator(".now .muted").innerText();
 const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("driftmusic:v1")!));
 
+const opener = (page: Page) => page.locator("header nav").getByRole("button", { name: "Shuffle", exact: true });
+const done = (page: Page) => page.getByRole("button", { name: "Done" }).click();
+// Switches shuffle on in its screen, ticks only the given styles, and leaves it.
+const toggle = (page: Page) => page.getByRole("switch", { name: "Shuffle" });
 async function shuffle(page: Page, ...styles: string[]) {
-  await page.getByRole("switch", { name: "Shuffle styles" }).click();
-  if (!styles.length) return;
-  await page.getByRole("button", { name: "None", exact: true }).click();
-  for (const id of styles) await page.locator(`.slot:has([data-style="${id}"]) input`).check();
+  await opener(page).click();
+  await toggle(page).click();
+  if (styles.length) {
+    await page.getByRole("button", { name: "None", exact: true }).click();
+    for (const id of styles) await page.locator(`[data-shuffle="${id}"]`).check();
+  }
+  await done(page);
 }
 async function play(page: Page) {
   await button(page, "Play").click();
@@ -45,13 +52,47 @@ const hide = (page: Page, hidden: boolean) => page.evaluate(value => {
   document.dispatchEvent(new Event("visibilitychange"));
 }, hidden);
 
+test("the shuffle screen opens from the top bar and Done closes it", async ({ page }) => {
+  await page.goto("/");
+  const picker = page.locator(".picker");
+  await expect(picker.getByRole("checkbox")).toHaveCount(0);
+  await opener(page).click();
+  await expect(toggle(page)).not.toBeChecked(); // looking does not switch it on
+  await toggle(page).click();
+  await expect(opener(page)).toHaveClass(/active/);
+  const finished = page.getByRole("button", { name: "Done" });
+  await expect(finished).toBeInViewport();
+  await page.getByLabel("Shuffle Chiptune").scrollIntoViewIfNeeded();
+  await expect(finished).toBeInViewport(); // however far the list is scrolled
+  await finished.click();
+  await expect(finished).toHaveCount(0);
+  await expect(picker.getByRole("checkbox")).toHaveCount(0); // the list of styles is as it was
+  await expect(opener(page)).toHaveAttribute("aria-pressed", "false");
+  await opener(page).click();
+  await page.keyboard.press("Escape");
+  await expect(finished).toHaveCount(0);
+});
+
+test("every button in the top bar fits, at any width", async ({ page }) => {
+  for (const width of [320, 360, 412, 480, 760, 900, 1024, 1200, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const out = await page.locator("header").evaluate(header => [...header.querySelectorAll("button, a")]
+      .filter(e => { const box = e.getBoundingClientRect(); return box.width && (box.left < 0 || box.right > innerWidth + 0.5); }).length);
+    expect(out, `${width}px`).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px`).toBeLessThanOrEqual(0);
+  }
+});
+
 test("a whole group: every style has its turn before any comes back", async ({ page }) => {
   test.setTimeout(150_000);
   await page.goto("/");
-  await shuffle(page);
+  await opener(page).click();
+  await toggle(page).click();
   await page.getByRole("button", { name: "None", exact: true }).click();
   await page.getByLabel("Shuffle all of Piano").check();
-  await expect(page.getByText("6 of 20 styles ticked")).toBeVisible();
+  await expect(page.getByText("6 of 20 styles")).toBeVisible();
+  await done(page);
   await play(page);
   const order = [(await heard(page))!];
   while (order.length < 6) order.push(await change(page));
@@ -78,27 +119,32 @@ test("shows what comes next, and plays that; also after Stop", async ({ page }) 
 
 test("groups, single styles and the switch are remembered", async ({ page }) => {
   await page.goto("/");
-  await shuffle(page);
+  await opener(page).click();
+  await toggle(page).click();
   await page.getByLabel("Shuffle all of World").uncheck();
   await page.getByLabel("Shuffle Waltz").uncheck();
   const piano = page.getByLabel("Shuffle all of Piano");
   await expect(piano).not.toBeChecked();
   expect(await piano.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(true);
   await page.reload();
-  await expect(page.getByRole("switch", { name: "Shuffle styles" })).toBeChecked();
-  await expect(page.getByText("18 of 20 styles ticked")).toBeVisible();
+  await expect(opener(page)).toHaveClass(/active/);
+  await opener(page).click();
+  await expect(page.getByText("18 of 20 styles")).toBeVisible();
   await expect(page.getByLabel("Shuffle Waltz")).not.toBeChecked();
   await expect(page.getByLabel("Shuffle all of World")).not.toBeChecked();
   await piano.check();
   await expect(page.getByLabel("Shuffle Waltz")).toBeChecked();
-  await button(page, "Shuffle styles").click(); // the same switch, in the player
-  await expect(page.getByRole("switch", { name: "Shuffle styles" })).not.toBeChecked();
-  await expect(page.getByLabel("Shuffle Waltz")).toHaveCount(0);
+  await toggle(page).click();
+  await done(page);
+  await expect(opener(page)).not.toHaveClass(/active/);
+  await opener(page).click();
+  await expect(toggle(page)).not.toBeChecked(); // it stays off
 });
 
 test("with nothing ticked the style stays; with one ticked it moves there and stays", async ({ page }) => {
   await page.goto("/");
-  await shuffle(page);
+  await opener(page).click();
+  await toggle(page).click();
   await page.getByRole("button", { name: "None", exact: true }).click();
   await expect(page.getByText("Tick at least one style")).toBeVisible();
   await play(page);
@@ -282,7 +328,9 @@ test("switched off just before a change, the style stays", async ({ page, browse
   expect(await clock()).toBeLessThan(50);
   expect(await heard(page)).toBe(first); // but not heard yet
   await hide(page, false);
-  await button(page, "Shuffle styles").click();
+  await opener(page).click();
+  await toggle(page).click();
+  await done(page);
   await page.getByLabel(/Auto change/).fill("0");
   expect((await saved(page)).style).toBe(first);
   await expect.poll(clock, { timeout: 80_000 }).toBeGreaterThan(68);
